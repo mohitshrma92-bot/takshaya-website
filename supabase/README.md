@@ -71,11 +71,10 @@ These live in the dashboard, not in code, so check them by hand:
 - **Authentication > Rate limits:** leave the defaults on, or tighten them.
 - **Admin accounts:** keep the number of `staff_users` small. Use a strong, unique password and an authenticator app if available. Remove people who leave.
 - **Database > Backups:** confirm daily backups are on. Point-in-time recovery is worth having once real orders exist.
-- **Storage:** all five buckets (`kyc-documents`, `tool-photos`, `rfq-files`, `inspection-photos`) must say "Private".
+- **Storage:** all four buckets (`kyc-documents`, `tool-photos`, `rfq-files`, `inspection-photos`) must say "Private".
 - **Logs / advisors:** open Advisors > Security once a month. The views `marketplace_tools`, `rfq_inbox`, `quotes_received` and `my_orders` may be flagged as "security definer". That is deliberate: they hide the other company's name.
 
 Also:
 
-- In **Authentication > Providers > Email**, keep "Confirm email" on.
-- Confirm both tables above show "RLS enabled" in the Table Editor.
+- Confirm every table shows "RLS enabled" in the Table Editor.
 - Never put the `service_role` key in the website code. The site uses only the publishable key.
