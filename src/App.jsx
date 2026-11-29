@@ -50,6 +50,8 @@ import RFQCreate from "./pages/rfq/RFQCreate";
 import MyRFQs from "./pages/rfq/MyRFQs";
 import RFQInbox from "./pages/rfq/RFQInbox";
 
+import Notifications from "./pages/Notifications";
+
 // Orders
 import Orders from "./pages/orders/Orders";
 import OrderDetail from "./pages/orders/OrderDetail";
@@ -317,6 +319,15 @@ function App() {
           element={
             <ProtectedRoute>
               <OrderDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <Notifications />
             </ProtectedRoute>
           }
         />

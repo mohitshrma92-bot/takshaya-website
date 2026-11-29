@@ -37,6 +37,26 @@ update public.app_settings set value = 'true' where key = 'require_second_approv
 
 To act as finance or operations, add yourself the same way as a reviewer (step 2) with role `finance` or `operations`.
 
+### Fifth script and email notifications
+
+Run `migrations/005_notifications.sql` the same way. From then on, important events create a notification inside the site (the bell in the top bar): a new enquiry or quote, a new order and each order step, listing and verification decisions, payments, and reviews that need your team. Notifications use reference numbers only (RFQ-00012, ORD-00003), never company names.
+
+To also send them by email through Resend:
+
+1. **Create the function.** In Supabase go to **Edge Functions > Deploy a new function > Via Editor**. Name it `send-notifications`. Replace the sample code with the contents of `supabase/functions/send-notifications/index.ts`, then **Deploy**.
+2. **Add its secrets.** In **Edge Functions > Secrets** add:
+   - `RESEND_API_KEY`: your Resend API key
+   - `FROM_EMAIL`: for example `Takshaya <no-reply@takshaya.com>`. Use the same sender you set for sign-up emails, so Resend already trusts it.
+   - `WEBHOOK_SECRET`: any long random text (30+ characters). Keep a copy for step 3.
+3. **Connect the database to the function.** Go to **Database > Webhooks > Create a new hook**:
+   - Name: `send-notification-emails`
+   - Table: `notifications`, event: **Insert**
+   - Type: **Supabase Edge Functions**, function: `send-notifications`, method `POST`
+   - Under HTTP headers add `x-webhook-secret` with the same value as `WEBHOOK_SECRET`.
+4. **Test.** Raise a request or send a quote between two test companies. The other company should get the in-site notification at once and the email within a minute. If no email arrives, open the `notifications` table: the `email_error` column says what went wrong. Failed emails are retried the next time any notification is created.
+
+If you do not do steps 1-3, notifications still work inside the site; only the email is skipped.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
