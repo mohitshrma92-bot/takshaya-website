@@ -47,6 +47,8 @@ import ToolDetails from "./pages/marketplace/ToolDetails";
 
 // RFQ
 import RFQCreate from "./pages/rfq/RFQCreate";
+import MyRFQs from "./pages/rfq/MyRFQs";
+import RFQInbox from "./pages/rfq/RFQInbox";
 
 function App() {
   return (
@@ -274,6 +276,24 @@ function App() {
           element={
             <ProtectedRoute requireApproved>
               <RFQCreate />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/rfqs"
+          element={
+            <ProtectedRoute requireApproved>
+              <MyRFQs />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/rfq-inbox"
+          element={
+            <ProtectedRoute requireApproved>
+              <RFQInbox />
             </ProtectedRoute>
           }
         />

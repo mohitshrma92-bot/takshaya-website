@@ -1,119 +1,87 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
 import DashboardLayout from "../../layouts/DashboardLayout";
-import "../../Styles/tool-details.css";
+import { supabase } from "../../lib/supabaseClient";
+import { getPhotoUrls } from "../../lib/toolFiles";
+import { SPEC_FIELDS, toolTypeLabel } from "../../lib/toolInfo";
+import "../../Styles/listings.css";
 
 export default function ToolDetails() {
+  const { id } = useParams();
+  const [tool, setTool] = useState(null);
+  const [urls, setUrls] = useState({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase
+        .from("marketplace_tools")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (!active) return;
+      setTool(data ?? null);
+      setLoading(false);
+      if (data) {
+        const signed = await getPhotoUrls((data.photos ?? []).map((p) => p.path));
+        if (active) setUrls(signed);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
   return (
     <DashboardLayout>
+      <div className="tl-page">
+        <p><Link to="/marketplace">← Marketplace</Link></p>
 
-      <div className="tool-details">
+        {loading && <p role="status">Loading...</p>}
+        {!loading && !tool && <p>This tool is no longer available.</p>}
 
-        <div className="tool-gallery">
+        {tool && (
+          <>
+            <h1>{tool.title}</h1>
+            <p className="tl-meta">
+              {tool.tool_code} · {toolTypeLabel(tool.tool_type)}
+              {tool.state ? ` · ${tool.city ? tool.city + ", " : ""}${tool.state}` : ""}
+            </p>
 
-          <img
-            src="https://placehold.co/900x500/e8eef6/0E2340?text=Injection+Mould"
-            alt=""
-          />
-
-        </div>
-
-        <div className="tool-info">
-
-          <span className="badge">
-            VERIFIED TOOL
-          </span>
-
-          <h1>
-            Automotive Injection Mould
-          </h1>
-
-          <p className="company">
-
-            ABC Tool Room Pvt Ltd
-
-          </p>
-
-          <div className="spec-grid">
-
-            <div>
-
-              <strong>Industry</strong>
-
-              Automotive
-
+            <div className="tl-photos big">
+              {(tool.photos ?? []).map((p) =>
+                urls[p.path] ? (
+                  <a key={p.path} href={urls[p.path]} target="_blank" rel="noopener noreferrer">
+                    <img src={urls[p.path]} alt={tool.title} />
+                  </a>
+                ) : null
+              )}
             </div>
 
-            <div>
-
-              <strong>Cavity</strong>
-
-              4
-
+            <div className="rv-grid">
+              <div className="rv-field"><span>Condition</span><strong>{tool.condition_grade || "-"}</strong></div>
+              <div className="rv-field"><span>Shots so far</span><strong>{tool.total_shots.toLocaleString("en-IN")}</strong></div>
+              <div className="rv-field"><span>Industry</span><strong>{tool.industry || "-"}</strong></div>
+              {SPEC_FIELDS.filter((f) => tool.specs?.[f.key]).map((f) => (
+                <div className="rv-field" key={f.key}><span>{f.label}</span><strong>{tool.specs[f.key]}</strong></div>
+              ))}
             </div>
 
-            <div>
+            {tool.description && <p>{tool.description}</p>}
 
-              <strong>Tonnage</strong>
+            <p className="tl-hint">
+              The owner's name is shared only after you place an order.
+            </p>
 
-              650 Ton
-
-            </div>
-
-            <div>
-
-              <strong>Tool Life</strong>
-
-              500,000 Shots
-
-            </div>
-
-            <div>
-
-              <strong>Material</strong>
-
-              H13 Steel
-
-            </div>
-
-            <div>
-
-              <strong>Availability</strong>
-
-              Available
-
-            </div>
-
-          </div>
-
-          <h3>Description</h3>
-
-          <p>
-
-            High precision automotive injection mould suitable
-            for mass production of plastic components with
-            excellent surface finish and dimensional accuracy.
-
-          </p>
-
-          <div className="detail-buttons">
-
-            <button className="primary-btn">
-
-              Send Enquiry
-
-            </button>
-
-            <button className="secondary-btn">
-
-              Save Tool
-
-            </button>
-
-          </div>
-
-        </div>
-
+            <Link className="tl-btn" to={`/rfq/create?tool=${tool.id}`}>
+              Send enquiry
+            </Link>
+          </>
+        )}
       </div>
-
     </DashboardLayout>
   );
 }

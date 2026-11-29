@@ -30,6 +30,14 @@ export default function Sidebar() {
           🔍 Marketplace
         </Link>
 
+        <Link to="/rfqs">
+          📨 My Requests
+        </Link>
+
+        <Link to="/rfq-inbox">
+          📥 Requests to Quote
+        </Link>
+
         <Link to="/tools">
           🛠 My Tool Listings
         </Link>

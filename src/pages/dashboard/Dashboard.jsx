@@ -131,6 +131,14 @@ export default function Dashboard() {
             </div>
           )}
 
+          {isApproved && summary && (
+            <div className="dashboard-stat-card">
+              <h3>Needs your attention</h3>
+              <p><Link to="/rfqs">{Number(summary.quotes_waiting_for_me)} quote(s) waiting for your decision</Link></p>
+              <p><Link to="/rfq-inbox">{Number(summary.requests_to_quote)} request(s) you can quote on</Link></p>
+            </div>
+          )}
+
           {isApproved && (
             <div className="dashboard-stat-card">
               <h3>Get started</h3>
