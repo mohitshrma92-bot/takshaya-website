@@ -16,6 +16,27 @@ If the unique-index step fails, you have duplicate applications for one user. Re
 After the first script, run `migrations/002_documents_and_review.sql` the same way.
 **Run it before the website update goes live.** The new submit form saves a list of uploaded documents, and new applications fail until the script has added that column.
 
+### Third script (tools, requests, orders)
+
+Run `migrations/003_tools_rfq_orders.sql` the same way, after 001 and 002. It adds:
+- tool listings (a new or edited listing is hidden until a reviewer approves it)
+- requests (RFQs), either sent to one listing or open to every matching verified owner
+- quotes, orders, a status timeline, usage counts, hand-over and return inspections
+- payment records (this only records payments, it does not move money)
+- an audit log, dashboard summaries and three private file buckets
+
+How privacy works: buyers browse `marketplace_tools`, owners browse `rfq_inbox`, buyers read `quotes_received`. None of these show the other company's name or id. Names appear only in `my_orders`, once an order exists.
+
+Orders, quotes and payments change only through the database functions in this script, which check who may take each step and in what order. It was tested end to end on a local Postgres, including attempts to skip steps, read other companies' data and approve oneself.
+
+Payments: `release_payment` can require a second person. It is off, so one finance person can release. Once there is a second one, run:
+
+```sql
+update public.app_settings set value = 'true' where key = 'require_second_approver';
+```
+
+To act as finance or operations, add yourself the same way as a reviewer (step 2) with role `finance` or `operations`.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
