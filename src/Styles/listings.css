@@ -1,0 +1,32 @@
+.tl-page { max-width: 1100px; padding: 32px 40px; }
+.tl-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.tl-head h1 { margin: 0; }
+.tl-btn { display: inline-block; padding: 10px 16px; border: 1px solid #0e2340; border-radius: 8px; background: #0e2340; color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.tl-btn.secondary { background: #fff; color: #0e2340; }
+.tl-btn.danger { background: #fff; color: #b91c1c; border-color: #b91c1c; }
+.tl-btn:disabled { opacity: .5; cursor: not-allowed; }
+.tl-list { display: grid; gap: 14px; }
+.tl-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; display: grid; gap: 8px; }
+.tl-card h3 { margin: 0; color: #0e2340; }
+.tl-meta { color: #64748b; font-size: 14px; }
+.tl-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #e2e8f0; color: #334155; }
+.tl-chip.AVAILABLE { background: #dcfce7; color: #166534; }
+.tl-chip.PENDING_REVIEW { background: #fef3c7; color: #92400e; }
+.tl-chip.REJECTED { background: #fee2e2; color: #991b1b; }
+.tl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.tl-form { display: grid; gap: 18px; max-width: 760px; }
+.tl-form label { display: grid; gap: 6px; font-weight: 600; color: #0e2340; }
+.tl-form input, .tl-form select, .tl-form textarea { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-weight: 400; }
+.tl-form fieldset { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: grid; gap: 14px; }
+.tl-form legend { font-weight: 700; color: #0e2340; padding: 0 6px; }
+.tl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tl-hint { color: #64748b; font-size: 14px; font-weight: 400; }
+.tl-photos { display: flex; flex-wrap: wrap; gap: 10px; }
+.tl-photos figure { margin: 0; width: 110px; }
+.tl-photos img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; }
+.tl-photos button { width: 100%; margin-top: 4px; font-size: 12px; cursor: pointer; }
+.tl-msg { padding: 10px 14px; border-radius: 8px; }
+.tl-msg.error { background: #fee2e2; color: #991b1b; }
+.tl-msg.success { background: #dcfce7; color: #166534; }
+.tl-note { background: #fef3c7; color: #92400e; padding: 10px 14px; border-radius: 8px; }
+@media (max-width: 720px) { .tl-page { padding: 20px 16px; } .tl-two { grid-template-columns: 1fr; } }

@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { APPLICATION_STATUS, useAuth } from "../../context/AuthContext";
+import { supabase } from "../../lib/supabaseClient";
 
 const STATUS_COPY = {
   [APPLICATION_STATUS.PENDING_REVIEW]: {
@@ -43,6 +45,26 @@ export default function Dashboard() {
     application?.legal_company_name ||
     user?.user_metadata?.company_name ||
     "Your company";
+
+  const [summary, setSummary] = useState(null);
+
+  useEffect(() => {
+    if (!isApproved) return undefined;
+    let active = true;
+    supabase.rpc("dashboard_summary").then(({ data, error }) => {
+      if (error) console.error("Could not load dashboard numbers:", error);
+      else if (active) setSummary(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isApproved]);
+
+  const n = (group, ...keys) =>
+    keys.reduce((sum, k) => sum + Number(summary?.[group]?.[k] ?? 0), 0);
+  const toolTotal = summary
+    ? Object.values(summary.tools ?? {}).reduce((a, b) => a + Number(b), 0)
+    : 0;
 
   const status = application ? STATUS_COPY[application.status] : null;
 
@@ -100,9 +122,19 @@ export default function Dashboard() {
             )}
           </div>
 
+          {isApproved && summary && (
+            <div className="dashboard-stat-card">
+              <h3>My tool listings</h3>
+              <p className="status-value">{toolTotal}</p>
+              <p>{n("tools", "AVAILABLE")} live · {n("tools", "PENDING_REVIEW")} awaiting review · {n("tools", "RESERVED", "IN_USE", "IN_INSPECTION")} on an order</p>
+              <p><Link to="/tools">Manage listings</Link></p>
+            </div>
+          )}
+
           {isApproved && (
             <div className="dashboard-stat-card">
               <h3>Get started</h3>
+              <p><Link to="/tools/new">List an idle tool</Link></p>
               <p><Link to="/marketplace">Browse the marketplace</Link></p>
               <p><Link to="/rfq/create">Raise a tooling request</Link></p>
             </div>

@@ -35,6 +35,11 @@ import Dashboard from "./pages/dashboard/Dashboard";
 
 // Admin
 import ReviewApplications from "./pages/admin/ReviewApplications";
+import ReviewTools from "./pages/admin/ReviewTools";
+
+// Tool listings
+import MyTools from "./pages/tools/MyTools";
+import ToolForm from "./pages/tools/ToolForm";
 
 // Marketplace
 import Marketplace from "./pages/marketplace/Marketplace";
@@ -190,6 +195,48 @@ function App() {
           element={
             <ProtectedRoute requireReviewer>
               <ReviewApplications />
+            </ProtectedRoute>
+          }
+        />
+
+
+        <Route
+          path="/admin/tools"
+          element={
+            <ProtectedRoute requireReviewer>
+              <ReviewTools />
+            </ProtectedRoute>
+          }
+        />
+
+
+        {/* ==============================
+            TOOL LISTINGS (verified companies)
+        ============================== */}
+
+        <Route
+          path="/tools"
+          element={
+            <ProtectedRoute requireApproved>
+              <MyTools />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tools/new"
+          element={
+            <ProtectedRoute requireApproved>
+              <ToolForm />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tools/:id/edit"
+          element={
+            <ProtectedRoute requireApproved>
+              <ToolForm />
             </ProtectedRoute>
           }
         />
