@@ -62,6 +62,14 @@ export default function Dashboard() {
 
   const n = (group, ...keys) =>
     keys.reduce((sum, k) => sum + Number(summary?.[group]?.[k] ?? 0), 0);
+  const activeOrders = ["orders_as_buyer", "orders_as_seller"].reduce(
+    (sum, group) =>
+      sum +
+      Object.entries(summary?.[group] ?? {})
+        .filter(([status]) => !["CLOSED", "CANCELLED"].includes(status))
+        .reduce((a, [, count]) => a + Number(count), 0),
+    0
+  );
   const toolTotal = summary
     ? Object.values(summary.tools ?? {}).reduce((a, b) => a + Number(b), 0)
     : 0;
@@ -135,6 +143,7 @@ export default function Dashboard() {
             <div className="dashboard-stat-card">
               <h3>Needs your attention</h3>
               <p><Link to="/rfqs">{Number(summary.quotes_waiting_for_me)} quote(s) waiting for your decision</Link></p>
+              <p><Link to="/orders">{activeOrders} active order(s)</Link></p>
               <p><Link to="/rfq-inbox">{Number(summary.requests_to_quote)} request(s) you can quote on</Link></p>
             </div>
           )}

@@ -38,6 +38,10 @@ export default function Sidebar() {
           📥 Requests to Quote
         </Link>
 
+        <Link to="/orders">
+          📦 Orders
+        </Link>
+
         <Link to="/tools">
           🛠 My Tool Listings
         </Link>

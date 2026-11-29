@@ -50,6 +50,10 @@ import RFQCreate from "./pages/rfq/RFQCreate";
 import MyRFQs from "./pages/rfq/MyRFQs";
 import RFQInbox from "./pages/rfq/RFQInbox";
 
+// Orders
+import Orders from "./pages/orders/Orders";
+import OrderDetail from "./pages/orders/OrderDetail";
+
 function App() {
   return (
     <BrowserRouter>
@@ -294,6 +298,25 @@ function App() {
           element={
             <ProtectedRoute requireApproved>
               <RFQInbox />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Orders: parties and Takshaya staff; the database decides who sees what */}
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <Orders />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/orders/:id"
+          element={
+            <ProtectedRoute>
+              <OrderDetail />
             </ProtectedRoute>
           }
         />

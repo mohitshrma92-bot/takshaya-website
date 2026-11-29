@@ -1,0 +1,41 @@
+export const ORDER_STATUS_LABELS = {
+  PLACED: "Placed",
+  CONFIRMED: "Confirmed",
+  IN_PROJECT: "Project running",
+  COMPLETED: "Project complete",
+  RETURN_PENDING: "Returning",
+  INSPECTED: "Return inspected",
+  CLOSED: "Closed",
+  DISPUTED: "Under review",
+  CANCELLED: "Cancelled",
+};
+
+export const ORDER_DONE = ["CLOSED", "CANCELLED"];
+
+export const MILESTONE_LABELS = {
+  order_advance: "Advance at order",
+  project_completion: "At project completion",
+  final_settlement: "Final settlement",
+};
+
+export const PAYMENT_STATUS_LABELS = {
+  pending: "Pending",
+  received: "Received by Takshaya",
+  released: "Released",
+  refunded: "Refunded",
+  failed: "Failed",
+};
+
+/* Checks made when a tool is handed over and when it comes back. */
+export const INSPECTION_CHECKS = [
+  { key: "surface", label: "Cavity and core surfaces clean, no damage" },
+  { key: "cooling", label: "Cooling / water lines clear" },
+  { key: "ejection", label: "Ejectors, slides and moving parts working" },
+  { key: "parting", label: "Parting line and shut-off faces undamaged" },
+  { key: "no_rust", label: "No rust, cracks or weld repairs" },
+  { key: "accessories", label: "Accessories and documents included" },
+];
+
+/* A < B < C, so a later letter is worse. */
+export const gradeLabel = (g) =>
+  ({ A: "A - like new", B: "B - good, minor wear", C: "C - needs repair" }[g] || g || "-");
