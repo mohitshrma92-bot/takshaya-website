@@ -37,6 +37,10 @@ update public.app_settings set value = 'true' where key = 'require_second_approv
 
 To act as finance or operations, add yourself the same way as a reviewer (step 2) with role `finance` or `operations`.
 
+### Fourth script (security tightening)
+
+Run `migrations/004_hardening.sql` after 003. It removes permissions nobody needs, limits how many requests (20 a day) and listings (200) one account can create, and stops an order being cancelled while a payment is recorded on it (refund first).
+
 ### Fifth script and email notifications
 
 Run `migrations/005_notifications.sql` the same way. From then on, important events create a notification inside the site (the bell in the top bar): a new enquiry or quote, a new order and each order step, listing and verification decisions, payments, and reviews that need your team. Notifications use reference numbers only (RFQ-00012, ORD-00003), never company names.
@@ -78,8 +82,19 @@ where id = '<application id>';
 
 Other statuses: `PENDING_REVIEW`, `UNDER_REVIEW`, `REJECTED` (set `rejection_reason` too), `SUSPENDED`.
 
-## 4. Check before launch
+## 4. Check before launch (Supabase dashboard settings)
 
-- In **Authentication > Providers > Email**, keep "Confirm email" on.
-- Confirm both tables above show "RLS enabled" in the Table Editor.
+These live in the dashboard, not in code, so check them by hand:
+
+- **Authentication > Providers > Email:** "Confirm email" on.
+- **Authentication > Policies (or Attack Protection):** minimum password length 8 or more; turn on leaked-password protection and CAPTCHA if your plan allows it.
+- **Authentication > Rate limits:** leave the defaults on, or tighten them.
+- **Admin accounts:** keep the number of `staff_users` small. Use a strong, unique password and an authenticator app if available. Remove people who leave.
+- **Database > Backups:** confirm daily backups are on. Point-in-time recovery is worth having once real orders exist.
+- **Storage:** all four buckets (`kyc-documents`, `tool-photos`, `rfq-files`, `inspection-photos`) must say "Private".
+- **Logs / advisors:** open Advisors > Security once a month. The views `marketplace_tools`, `rfq_inbox`, `quotes_received` and `my_orders` may be flagged as "security definer". That is deliberate: they hide the other company's name.
+
+Also:
+
+- Confirm every table shows "RLS enabled" in the Table Editor.
 - Never put the `service_role` key in the website code. The site uses only the publishable key.
