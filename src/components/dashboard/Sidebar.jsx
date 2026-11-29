@@ -30,33 +30,19 @@ export default function Sidebar() {
           🔍 Marketplace
         </Link>
 
-        <Link to="/rfqs">
-          📨 My RFQs
-        </Link>
-
-        <Link to="/tool-listings">
-          🛠 Tool Listings
-        </Link>
-
-        <Link to="/orders">
-          📦 Orders
-        </Link>
-
-        <Link to="/messages">
-          💬 Messages
-        </Link>
-
-        <Link to="/company">
-          🏢 Company Profile
-        </Link>
-
-        <Link to="/settings">
-          ⚙ Settings
+        <Link to="/tools">
+          🛠 My Tool Listings
         </Link>
 
         {isReviewer && (
           <Link to="/admin/review">
             ✅ Review applications
+          </Link>
+        )}
+
+        {isReviewer && (
+          <Link to="/admin/tools">
+            🔎 Review listings
           </Link>
         )}
 
