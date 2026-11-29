@@ -37,6 +37,10 @@ update public.app_settings set value = 'true' where key = 'require_second_approv
 
 To act as finance or operations, add yourself the same way as a reviewer (step 2) with role `finance` or `operations`.
 
+### Fourth script (security tightening)
+
+Run `migrations/004_hardening.sql` after 003. It removes permissions nobody needs, limits how many requests (20 a day) and listings (200) one account can create, and stops an order being cancelled while a payment is recorded on it (refund first).
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
@@ -58,7 +62,19 @@ where id = '<application id>';
 
 Other statuses: `PENDING_REVIEW`, `UNDER_REVIEW`, `REJECTED` (set `rejection_reason` too), `SUSPENDED`.
 
-## 4. Check before launch
+## 4. Check before launch (Supabase dashboard settings)
+
+These live in the dashboard, not in code, so check them by hand:
+
+- **Authentication > Providers > Email:** "Confirm email" on.
+- **Authentication > Policies (or Attack Protection):** minimum password length 8 or more; turn on leaked-password protection and CAPTCHA if your plan allows it.
+- **Authentication > Rate limits:** leave the defaults on, or tighten them.
+- **Admin accounts:** keep the number of `staff_users` small. Use a strong, unique password and an authenticator app if available. Remove people who leave.
+- **Database > Backups:** confirm daily backups are on. Point-in-time recovery is worth having once real orders exist.
+- **Storage:** all five buckets (`kyc-documents`, `tool-photos`, `rfq-files`, `inspection-photos`) must say "Private".
+- **Logs / advisors:** open Advisors > Security once a month. The views `marketplace_tools`, `rfq_inbox`, `quotes_received` and `my_orders` may be flagged as "security definer". That is deliberate: they hide the other company's name.
+
+Also:
 
 - In **Authentication > Providers > Email**, keep "Confirm email" on.
 - Confirm both tables above show "RLS enabled" in the Table Editor.
