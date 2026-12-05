@@ -148,3 +148,4 @@
 @media (prefers-reduced-motion: reduce) {
   .tk-home *, .tk-home *::before, .tk-home *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+.tk-form-heading a { color: var(--tk-blue); font-weight: 700; text-decoration: underline; }

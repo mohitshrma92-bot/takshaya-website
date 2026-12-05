@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function ManufacturerForm() {
   return (
     <section id="manufacturer" className="tk-form-section">
@@ -6,6 +8,7 @@ export default function ManufacturerForm() {
           <span className="tk-section-kicker">BUYER ENQUIRY</span>
           <h2>What does your factory need?</h2>
           <p>Share your requirement. Takshaya will review it and coordinate with relevant suppliers. Please do not include confidential drawings until a secure sharing process has been agreed.</p>
+          <p>Prefer to track your requirement online? <Link to="/signup">Create a verified account</Link>.</p>
         </div>
         <form className="tk-form" action="https://formsubmit.co/mohitdsharma99@gmail.com" method="POST">
           <input type="hidden" name="_captcha" value="false" />

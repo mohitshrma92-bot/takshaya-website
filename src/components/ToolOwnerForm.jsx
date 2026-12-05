@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function ToolOwnerForm() {
   return (
     <section id="toolowner" className="tk-form-section">
@@ -6,6 +8,7 @@ export default function ToolOwnerForm() {
           <span className="tk-section-kicker">SUPPLIER REGISTRATION</span>
           <h2>Join the Takshaya supplier network</h2>
           <p>Tell us about your business, products or manufacturing capabilities. Our team will review the information before activating your supplier profile.</p>
+          <p>Want to list tooling and receive requests directly? <Link to="/signup">Create a verified account</Link>.</p>
         </div>
         <form className="tk-form" action="https://formsubmit.co/mohitdsharma99@gmail.com" method="POST">
           <input type="hidden" name="_captcha" value="false" />
