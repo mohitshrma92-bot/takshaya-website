@@ -1,5 +1,5 @@
 /* Takshaya 2.0 public homepage. Scoped to tk-* classes to protect app/auth screens. */
-.tk-home {
+:root {
   --tk-navy: #102b49;
   --tk-blue: #1769aa;
   --tk-blue-bright: #2485d0;
@@ -7,6 +7,8 @@
   --tk-muted: #607184;
   --tk-line: #e2e9f0;
   --tk-soft: #f4f7fa;
+}
+.tk-home {
   color: var(--tk-ink);
   background: #fff;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
