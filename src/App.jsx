@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToHash from "./components/ScrollToHash";
 
 // Public
 import Home from "./pages/Home";
@@ -59,6 +60,7 @@ import OrderDetail from "./pages/orders/OrderDetail";
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToHash />
       <Routes>
 
         {/* ==============================
