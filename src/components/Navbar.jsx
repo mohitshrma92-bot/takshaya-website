@@ -20,10 +20,10 @@ export default function Navbar() {
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
         <nav className={`tk-nav-links ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
-          <a href="#categories" onClick={closeMenu}>Categories</a>
-          <a href="#how-it-works" onClick={closeMenu}>How it works</a>
-          <a href="#manufacturers" onClick={closeMenu}>For manufacturers</a>
-          <a href="#suppliers" onClick={closeMenu}>For suppliers</a>
+          <Link to="/#categories" onClick={closeMenu}>Categories</Link>
+          <Link to="/#how-it-works" onClick={closeMenu}>How it works</Link>
+          <Link to="/#manufacturers" onClick={closeMenu}>For manufacturers</Link>
+          <Link to="/#suppliers" onClick={closeMenu}>For suppliers</Link>
         </nav>
         <div className="tk-nav-actions">
           <Link to="/login" className="tk-login">Log in</Link>
