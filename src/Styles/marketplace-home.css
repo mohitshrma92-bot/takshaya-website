@@ -15,6 +15,7 @@
 }
 .tk-home * { box-sizing: border-box; }
 .tk-home a { text-decoration: none; }
+.tk-nav a { text-decoration: none; }
 .tk-nav { position: sticky; top: 0; z-index: 1000; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--tk-line); backdrop-filter: blur(14px); }
 .tk-nav-inner { width: min(1240px, calc(100% - 48px)); min-height: 78px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .tk-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
