@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Search, ShieldCheck, Truck } from "lucide-react";
 import heroImage from "../assets/hero/hero.png";
 
@@ -12,7 +13,7 @@ export default function Hero() {
             Source moulds and dies, industrial spares, raw materials and manufacturing services through one managed procurement partner. Takshaya helps you find the right supplier and coordinate the journey from requirement to delivery.
           </p>
           <div className="tk-hero-actions">
-            <a href="#manufacturer" className="tk-button tk-button-primary">Post a requirement <ArrowRight size={18} /></a>
+            <Link to="/signup" className="tk-button tk-button-primary">Get started <ArrowRight size={18} /></Link>
             <a href="#categories" className="tk-button tk-button-secondary">Explore categories</a>
           </div>
           <div className="tk-hero-assurances">

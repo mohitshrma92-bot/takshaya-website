@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import logo from "../assets/logo/takshaya-logo.png";
 import "../Styles/marketplace-home.css";
 
 export default function Navbar() {
+  const { session } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
@@ -26,8 +28,14 @@ export default function Navbar() {
           <Link to="/#suppliers" onClick={closeMenu}>For suppliers</Link>
         </nav>
         <div className="tk-nav-actions">
-          <Link to="/login" className="tk-login">Log in</Link>
-          <Link to="/signup" className="tk-nav-cta">Get started <ArrowUpRight size={16} /></Link>
+          {session ? (
+            <Link to="/dashboard" className="tk-nav-cta">Dashboard <ArrowUpRight size={16} /></Link>
+          ) : (
+            <>
+              <Link to="/login" className="tk-login">Log in</Link>
+              <Link to="/signup" className="tk-nav-cta">Get started <ArrowUpRight size={16} /></Link>
+            </>
+          )}
         </div>
       </div>
     </header>

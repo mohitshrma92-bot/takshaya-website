@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   Boxes, Cog, Factory, FlaskConical, Gauge, PackageSearch,
   ShieldCheck, Truck, Wrench, ArrowUpRight, ClipboardList,
@@ -5,7 +6,7 @@ import {
 } from "lucide-react";
 
 const categories = [
-  { icon: Boxes, title: "Moulds & Dies", detail: "Find and offer injection moulds, press tools and dies through verified owners.", tag: "Core category" },
+  { icon: Boxes, title: "Moulds & Dies", detail: "Find and offer injection moulds, press tools and dies through verified owners.", tag: "Core category", to: "/signup" },
   { icon: Cog, title: "Industrial Spares", detail: "Source bearings, motors, sensors, hydraulics and machine components." },
   { icon: Wrench, title: "Mould Components", detail: "Find ejector pins, guide pillars, bushes, inserts and standard parts." },
   { icon: Factory, title: "Manufacturing Services", detail: "Connect with CNC, VMC, EDM, fabrication and job-work partners." },
@@ -39,17 +40,21 @@ export default function MarketplaceOverview() {
           <p>Start with a product, an asset or a service. If you cannot find it, send us the requirement and our team will help source it.</p>
         </div>
         <div className="tk-category-grid">
-          {categories.map(({ icon: Icon, title, detail, tag }) => (
-            <a className="tk-category-card" href="#manufacturer" key={title}>
+          {categories.map(({ icon: Icon, title, detail, tag, to }) => {
+            const Card = to ? Link : "a";
+            const target = to ? { to } : { href: "#manufacturer" };
+            return (
+            <Card className="tk-category-card" {...target} key={title}>
               <div className="tk-category-top">
                 <span className="tk-category-icon"><Icon size={22} /></span>
                 {tag && <span className="tk-category-tag">{tag}</span>}
               </div>
               <h3>{title}</h3>
               <p>{detail}</p>
-              <span className="tk-category-link">Request sourcing <ArrowUpRight size={15} /></span>
-            </a>
-          ))}
+              <span className="tk-category-link">{to ? "Join to browse and list" : "Request sourcing"} <ArrowUpRight size={15} /></span>
+            </Card>
+            );
+          })}
         </div>
         <p className="tk-category-footnote">Availability and fulfilment are confirmed against each requirement. Not every listed category is stocked by Takshaya.</p>
       </section>
@@ -92,7 +97,7 @@ export default function MarketplaceOverview() {
           <span className="tk-section-kicker">FOR MANUFACTURERS & PROCUREMENT TEAMS</span>
           <h2>Tell us what your factory needs.</h2>
           <p>Share a drawing, part number, product specification or service requirement. Our team will review it and coordinate suitable sourcing options.</p>
-          <a className="tk-button tk-button-primary" href="#manufacturer">Post a requirement <ArrowUpRight size={17} /></a>
+          <Link className="tk-button tk-button-primary" to="/signup">Sign up to post a requirement <ArrowUpRight size={17} /></Link>
           <ul>
             <li><CircleCheck size={16} /> One point of contact</li>
             <li><CircleCheck size={16} /> Supplier and quotation coordination</li>
@@ -104,7 +109,7 @@ export default function MarketplaceOverview() {
           <span className="tk-section-kicker">FOR SUPPLIERS & SERVICE PARTNERS</span>
           <h2>Make your capabilities easier to discover.</h2>
           <p>Register your business, share the products or services you offer and receive relevant procurement enquiries from manufacturers.</p>
-          <a className="tk-button tk-button-light" href="#toolowner">Register as a supplier <ArrowUpRight size={17} /></a>
+          <Link className="tk-button tk-button-light" to="/signup">Sign up as a supplier <ArrowUpRight size={17} /></Link>
           <ul>
             <li><CircleCheck size={16} /> Build a business profile</li>
             <li><CircleCheck size={16} /> Showcase products and capabilities</li>
