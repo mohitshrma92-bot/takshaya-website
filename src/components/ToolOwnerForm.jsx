@@ -12,7 +12,6 @@ export default function ToolOwnerForm() {
           <input type="hidden" name="_captcha" value="false" />
           <input type="hidden" name="_template" value="table" />
           <input type="hidden" name="_subject" value="New Supplier Registration - Takshaya" />
-          <input type="hidden" name="_next" value="https://www.takshaya.com/thank-you" />
           <input type="text" name="Company Name" placeholder="Company / business name" required />
           <input type="text" name="Contact Person" placeholder="Contact person" required />
           <input type="email" name="Business Email" placeholder="Business email" required />
