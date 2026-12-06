@@ -1,3 +1,4 @@
+import { CATEGORIES } from "../../lib/categories";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -23,6 +24,7 @@ export default function RFQCreate() {
   const [form, setForm] = useState({
     title: "",
     requirement: "",
+    category: "moulds_dies",
     tool_type: "",
     industry: "",
     quantity: "",
@@ -39,14 +41,14 @@ export default function RFQCreate() {
     let active = true;
     supabase
       .from("marketplace_tools")
-      .select("id, title, tool_code, tool_type")
+      .select("id, title, tool_code, category, tool_type")
       .eq("id", toolId)
       .maybeSingle()
       .then(({ data }) => {
         if (!active) return;
         setTarget(data ?? null);
         if (data) {
-          setForm((f) => ({ ...f, title: f.title || `Enquiry: ${data.title}`, tool_type: data.tool_type }));
+          setForm((f) => ({ ...f, title: f.title || `Enquiry: ${data.title}`, category: data.category, tool_type: data.tool_type }));
         }
       });
     return () => {
@@ -77,7 +79,8 @@ export default function RFQCreate() {
         target_tool_id: target ? target.id : null,
         title: form.title.trim(),
         requirement: form.requirement.trim(),
-        tool_type: form.tool_type || null,
+        category: form.category,
+        tool_type: form.category === "moulds_dies" ? form.tool_type || null : null,
         industry: form.industry.trim() || null,
         quantity: form.quantity.trim() || null,
         annual_volume: form.annual_volume.trim() || null,
@@ -124,6 +127,15 @@ export default function RFQCreate() {
                 placeholder="Part, material, size, machine you will run it on, how long you need it." />
             </label>
             {!target && (
+              <label>
+                Category
+                <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, tool_type: "" }))}>
+                  {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                </select>
+                <span className="tl-hint">{CATEGORIES.find((c) => c.value === form.category)?.blurb}</span>
+              </label>
+            )}
+            {!target && form.category === "moulds_dies" && (
               <label>
                 Tool type
                 <select value={form.tool_type} onChange={set("tool_type")}>
