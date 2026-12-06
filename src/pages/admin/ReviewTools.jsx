@@ -9,6 +9,7 @@ import {
   TOOL_STATUS_LABELS,
   toolTypeLabel,
 } from "../../lib/toolInfo";
+import FormattedText from "../../components/FormattedText";
 import "../../Styles/admin.css";
 import "../../Styles/listings.css";
 
@@ -179,7 +180,7 @@ export default function ReviewTools() {
                 ))}
               </div>
 
-              {selected.description && <p>{selected.description}</p>}
+              <FormattedText text={selected.description} />
 
               <h3>Photos</h3>
               <div className="tl-photos">

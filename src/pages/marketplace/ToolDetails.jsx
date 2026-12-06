@@ -5,6 +5,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { getPhotoUrls } from "../../lib/toolFiles";
 import { SPEC_FIELDS, toolTypeLabel } from "../../lib/toolInfo";
+import FormattedText from "../../components/FormattedText";
 import "../../Styles/listings.css";
 
 export default function ToolDetails() {
@@ -70,7 +71,7 @@ export default function ToolDetails() {
               ))}
             </div>
 
-            {tool.description && <p>{tool.description}</p>}
+            <FormattedText text={tool.description} />
 
             <p className="tl-hint">
               The owner's name is shared only after you place an order.

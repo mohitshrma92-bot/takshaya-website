@@ -286,6 +286,7 @@ export default function ToolForm() {
                 maxLength={4000}
                 placeholder="What it makes, condition, last used, anything a buyer should know. Do not include your company name or phone number."
               />
+              <span className="tl-hint">Start a new line for each point. Begin a line with "-" for a bullet point.</span>
             </label>
 
             <label>
