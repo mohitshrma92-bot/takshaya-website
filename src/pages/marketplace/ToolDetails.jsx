@@ -5,12 +5,14 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { getPhotoUrls } from "../../lib/toolFiles";
 import { SPEC_FIELDS, toolTypeLabel } from "../../lib/toolInfo";
+import FormattedText from "../../components/FormattedText";
 import "../../Styles/listings.css";
 
 export default function ToolDetails() {
   const { id } = useParams();
   const [tool, setTool] = useState(null);
   const [urls, setUrls] = useState({});
+  const [pick, setPick] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,6 +37,10 @@ export default function ToolDetails() {
     };
   }, [id]);
 
+  const photoList = (tool?.photos ?? []).filter((p) => urls[p.path]);
+  const current = photoList.find((p) => p.path === pick) ?? photoList[0];
+  const shown = current ? urls[current.path] : null;
+
   return (
     <DashboardLayout>
       <div className="tl-page">
@@ -45,40 +51,61 @@ export default function ToolDetails() {
 
         {tool && (
           <>
-            <h1>{tool.title}</h1>
-            <p className="tl-meta">
-              {tool.tool_code} · {toolTypeLabel(tool.tool_type)}
-              {tool.state ? ` · ${tool.city ? tool.city + ", " : ""}${tool.state}` : ""}
-            </p>
-
-            <div className="tl-photos big">
-              {(tool.photos ?? []).map((p) =>
-                urls[p.path] ? (
-                  <a key={p.path} href={urls[p.path]} target="_blank" rel="noopener noreferrer">
-                    <img src={urls[p.path]} alt={tool.title} />
+            <div className="td-layout">
+              <div className="td-gallery">
+                {shown ? (
+                  <a href={shown} target="_blank" rel="noopener noreferrer">
+                    <img className="td-main" src={shown} alt={tool.title} />
                   </a>
-                ) : null
-              )}
+                ) : (
+                  <div className="td-main td-empty">No photo</div>
+                )}
+                {photoList.length > 1 && (
+                  <div className="td-thumbs">
+                    {photoList.map((p) => (
+                      <button
+                        type="button"
+                        key={p.path}
+                        className={p.path === (current?.path) ? "active" : ""}
+                        onClick={() => setPick(p.path)}
+                        aria-label="Show this photo"
+                      >
+                        <img src={urls[p.path]} alt="" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <aside className="td-summary">
+                <h1>{tool.title}</h1>
+                <p className="tl-meta">
+                  {tool.tool_code} · {toolTypeLabel(tool.tool_type)}
+                  {tool.state ? ` · ${tool.city ? tool.city + ", " : ""}${tool.state}` : ""}
+                </p>
+
+                <dl className="td-specs">
+                  <div><dt>Condition</dt><dd>{tool.condition_grade || "-"}</dd></div>
+                  <div><dt>Shots so far</dt><dd>{tool.total_shots.toLocaleString("en-IN")}</dd></div>
+                  <div><dt>Industry</dt><dd>{tool.industry || "-"}</dd></div>
+                  {SPEC_FIELDS.filter((f) => tool.specs?.[f.key]).map((f) => (
+                    <div key={f.key}><dt>{f.label}</dt><dd>{tool.specs[f.key]}</dd></div>
+                  ))}
+                </dl>
+
+                <Link className="tl-btn td-cta" to={`/rfq/create?tool=${tool.id}`}>
+                  Send enquiry
+                </Link>
+                <p className="tl-hint">The owner's name is shared only after you place an order.</p>
+              </aside>
             </div>
 
-            <div className="rv-grid">
-              <div className="rv-field"><span>Condition</span><strong>{tool.condition_grade || "-"}</strong></div>
-              <div className="rv-field"><span>Shots so far</span><strong>{tool.total_shots.toLocaleString("en-IN")}</strong></div>
-              <div className="rv-field"><span>Industry</span><strong>{tool.industry || "-"}</strong></div>
-              {SPEC_FIELDS.filter((f) => tool.specs?.[f.key]).map((f) => (
-                <div className="rv-field" key={f.key}><span>{f.label}</span><strong>{tool.specs[f.key]}</strong></div>
-              ))}
-            </div>
-
-            {tool.description && <p>{tool.description}</p>}
-
-            <p className="tl-hint">
-              The owner's name is shared only after you place an order.
-            </p>
-
-            <Link className="tl-btn" to={`/rfq/create?tool=${tool.id}`}>
-              Send enquiry
-            </Link>
+            {tool.description && (
+              <section className="td-about">
+                <h2>About this tool</h2>
+                <FormattedText text={tool.description} />
+              </section>
+            )}
           </>
         )}
       </div>
