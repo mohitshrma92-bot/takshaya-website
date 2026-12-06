@@ -1,3 +1,4 @@
+import { CATEGORIES, isTooling } from "../../lib/categories";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -24,6 +25,7 @@ const MAX_PHOTOS = 6;
 const HAND_EDIT = ["DRAFT", "REJECTED"];
 
 const EMPTY = {
+  category: "moulds_dies",
   tool_type: "injection_mould",
   title: "",
   description: "",
@@ -72,6 +74,7 @@ export default function ToolForm() {
 
       setStatus(data.status);
       setForm({
+        category: data.category ?? "moulds_dies",
         tool_type: data.tool_type,
         title: data.title ?? "",
         description: data.description ?? "",
@@ -190,7 +193,8 @@ export default function ToolForm() {
     );
 
     const payload = {
-      tool_type: form.tool_type,
+      category: form.category,
+      tool_type: isTooling(form.category) ? form.tool_type : "other",
       title: form.title.trim(),
       description: form.description.trim() || null,
       industry: form.industry.trim() || null,
@@ -259,13 +263,25 @@ export default function ToolForm() {
             <legend>About the tool</legend>
 
             <label>
-              Type
-              <select value={form.tool_type} onChange={set("tool_type")}>
-                {TOOL_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+              Category
+              <select value={form.category} onChange={set("category")}>
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
+              <span className="tl-hint">{CATEGORIES.find((c) => c.value === form.category)?.blurb}</span>
             </label>
+
+            {form.category === "moulds_dies" && (
+              <label>
+                Type
+                <select value={form.tool_type} onChange={set("tool_type")}>
+                  {TOOL_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>{t.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <label>
               Title
@@ -300,6 +316,7 @@ export default function ToolForm() {
             </label>
           </fieldset>
 
+          {isTooling(form.category) && (
           <fieldset>
             <legend>Specifications (optional)</legend>
             <div className="tl-two">
@@ -315,6 +332,7 @@ export default function ToolForm() {
               ))}
             </div>
           </fieldset>
+          )}
 
           <fieldset>
             <legend>Where it is kept</legend>
@@ -347,6 +365,7 @@ export default function ToolForm() {
                     ))}
                   </select>
                 </label>
+                {isTooling(form.category) && (
                 <label>
                   Shots made so far
                   <input
@@ -356,6 +375,7 @@ export default function ToolForm() {
                     onChange={set("total_shots")}
                   />
                 </label>
+                )}
               </div>
             ) : (
               <p className="tl-hint">

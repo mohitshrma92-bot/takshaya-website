@@ -5,6 +5,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { getPhotoUrls } from "../../lib/toolFiles";
 import { SPEC_FIELDS, toolTypeLabel } from "../../lib/toolInfo";
+import { categoryLabel, isTooling } from "../../lib/categories";
 import FormattedText from "../../components/FormattedText";
 import "../../Styles/listings.css";
 
@@ -80,13 +81,13 @@ export default function ToolDetails() {
               <aside className="td-summary">
                 <h1>{tool.title}</h1>
                 <p className="tl-meta">
-                  {tool.tool_code} · {toolTypeLabel(tool.tool_type)}
+                  {tool.tool_code} · {categoryLabel(tool.category)}{tool.category === "moulds_dies" ? ` · ${toolTypeLabel(tool.tool_type)}` : ""}
                   {tool.state ? ` · ${tool.city ? tool.city + ", " : ""}${tool.state}` : ""}
                 </p>
 
                 <dl className="td-specs">
                   <div><dt>Condition</dt><dd>{tool.condition_grade || "-"}</dd></div>
-                  <div><dt>Shots so far</dt><dd>{tool.total_shots.toLocaleString("en-IN")}</dd></div>
+                  {isTooling(tool.category) && <div><dt>Shots so far</dt><dd>{tool.total_shots.toLocaleString("en-IN")}</dd></div>}
                   <div><dt>Industry</dt><dd>{tool.industry || "-"}</dd></div>
                   {SPEC_FIELDS.filter((f) => tool.specs?.[f.key]).map((f) => (
                     <div key={f.key}><dt>{f.label}</dt><dd>{tool.specs[f.key]}</dd></div>

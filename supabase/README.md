@@ -75,6 +75,10 @@ Example: quote 1,00,000, buyer price 1,02,500, supplier payout 97,500, Takshaya 
 
 The database works the buyer price, supplier payout and margin out itself, so nobody can type them in by hand. The overview also shows a cash position: money paid to suppliers before the buyer has paid, invoices not yet collected, and what is still owed to suppliers.
 
+### Ninth script (categories on listings)
+
+Run `migrations/009_listing_categories.sql` after 003. Every listing gets one of the eight categories shown on the website, and the marketplace gets category tabs with counts. Existing listings become "Moulds & dies". Changing the category of a live listing sends it back for review, like any other edit. Shots and mould specifications apply only to moulds, dies and mould components.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
