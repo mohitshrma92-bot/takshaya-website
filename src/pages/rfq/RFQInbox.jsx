@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
+import { CATEGORIES, categoryLabel } from "../../lib/categories";
 import { openRfqFile } from "../../lib/rfqFiles";
 import { toolTypeLabel } from "../../lib/toolInfo";
 import { QUOTE_STATUS_LABELS, formatDate } from "../../lib/rfqInfo";
@@ -19,6 +20,7 @@ export default function RFQInbox() {
   const [myTools, setMyTools] = useState([]);
   const [myQuotes, setMyQuotes] = useState({});
   const [openId, setOpenId] = useState(null);
+  const [category, setCategory] = useState("");
   const [form, setForm] = useState({ tool_id: "", amount: "", terms: "", valid_until: "" });
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -27,7 +29,7 @@ export default function RFQInbox() {
   const load = useCallback(async () => {
     const [a, b, c] = await Promise.all([
       supabase.from("rfq_inbox").select("*").order("created_at", { ascending: false }),
-      supabase.from("tools").select("id, title, tool_code").eq("owner_id", user.id).eq("status", "AVAILABLE"),
+      supabase.from("tools").select("id, title, tool_code, category").eq("owner_id", user.id).eq("status", "AVAILABLE"),
       supabase.from("quotes").select("id, rfq_id, amount, status").eq("seller_id", user.id),
     ]);
 
@@ -46,11 +48,16 @@ export default function RFQInbox() {
     load();
   }, [load]);
 
+  const shown = category ? rfqs.filter((r) => r.category === category) : rfqs;
+
   function startQuote(rfq) {
     const locked = rfq.target_tool_id || "";
     setOpenId(rfq.id);
     setForm({
-      tool_id: locked || (myTools.length === 1 ? myTools[0].id : ""),
+      tool_id: locked || (() => {
+        const fit = myTools.filter((t) => t.category === rfq.category);
+        return fit.length === 1 ? fit[0].id : "";
+      })(),
       amount: "",
       terms: "",
       valid_until: "",
@@ -106,13 +113,19 @@ export default function RFQInbox() {
 
         {message.text && <p className={`tl-msg ${message.type}`} role="status">{message.text}</p>}
         {loading && <p role="status">Loading...</p>}
-        {!loading && rfqs.length === 0 && <p>No requests right now.</p>}
+        <div className="tl-filters">
+          <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
+            <option value="">All categories</option>
+            {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </select>
+        </div>
+        {!loading && shown.length === 0 && <p>No requests right now.</p>}
         {!loading && myTools.length === 0 && rfqs.length > 0 && (
           <p className="tl-note">You need a live tool listing before you can send a quote.</p>
         )}
 
         <div className="tl-list">
-          {rfqs.map((rfq) => {
+          {shown.map((rfq) => {
             const mine = myQuotes[rfq.id];
             const active = mine && mine.status === "SUBMITTED";
             return (
@@ -123,7 +136,7 @@ export default function RFQInbox() {
                 <h3>{rfq.title}</h3>
                 <div className="tl-meta">
                   {rfq.rfq_no} · {formatDate(rfq.created_at)}
-                  {rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
+                  {` · ${categoryLabel(rfq.category)}`}{rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
                   {rfq.industry ? ` · ${rfq.industry}` : ""}
                   {rfq.preferred_state ? ` · prefers ${rfq.preferred_state}` : ""}
                 </div>
@@ -164,10 +177,17 @@ export default function RFQInbox() {
                       Tool you are offering
                       <select value={form.tool_id} onChange={set("tool_id")} disabled={Boolean(rfq.target_tool_id)}>
                         <option value="">Choose...</option>
-                        {myTools.map((t) => (
-                          <option key={t.id} value={t.id}>{t.title} ({t.tool_code})</option>
-                        ))}
+                        {myTools
+                          .filter((t) => rfq.target_tool_id || t.category === rfq.category)
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>{t.title} ({t.tool_code})</option>
+                          ))}
                       </select>
+                      {!rfq.target_tool_id && !myTools.some((t) => t.category === rfq.category) && (
+                        <span className="tl-hint">
+                          You have no live listing in {categoryLabel(rfq.category)}. List one to quote on this.
+                        </span>
+                      )}
                     </label>
                     <div className="tl-two">
                       <label>

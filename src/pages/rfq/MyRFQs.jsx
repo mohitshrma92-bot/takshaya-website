@@ -1,3 +1,4 @@
+import { categoryLabel } from "../../lib/categories";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -92,7 +93,7 @@ export default function MyRFQs() {
                 <h3>{rfq.title}</h3>
                 <div className="tl-meta">
                   {rfq.rfq_no} · {formatDate(rfq.created_at)}
-                  {rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
+                  {` · ${categoryLabel(rfq.category)}`}{rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
                   {rfq.needed_by ? ` · needed by ${formatDate(rfq.needed_by)}` : ""}
                 </div>
                 <p>{rfq.requirement}</p>

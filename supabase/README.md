@@ -77,7 +77,15 @@ The database works the buyer price, supplier payout and margin out itself, so no
 
 ### Ninth script (categories on listings)
 
-Run `migrations/009_listing_categories.sql` after 003. Every listing gets one of the eight categories shown on the website, and the marketplace gets category tabs with counts. Existing listings become "Moulds & dies". Changing the category of a live listing sends it back for review, like any other edit. Shots and mould specifications apply only to moulds, dies and mould components.
+Run `migrations/009_listing_categories.sql` after 003. Every listing gets one of the seven categories shown on the website, and the marketplace gets category tabs with counts. Existing listings become "Moulds & dies". Changing the category of a live listing sends it back for review, like any other edit. Shots and mould specifications apply only to moulds, dies and mould components.
+
+### Tenth script (categories on requests)
+
+Run `migrations/010_rfq_categories.sql` after 009. Requests now carry one of the seven categories. Open requests notify owners who have a live listing in that category, and an open request can be quoted only with a listing in the same category. Owners can filter their inbox by category. Existing requests become "Moulds & dies".
+
+### Eleventh script (seven categories)
+
+Run `migrations/011_remove_logistics_category.sql` after 007, 009 and 010. "Logistics & support" is no longer a category. Anything filed under it is kept: buyers and suppliers lose that tag, and requirements, listings and requests move to "Manufacturing services".
 
 ## 2. Make yourself a reviewer
 
