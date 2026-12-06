@@ -5,7 +5,7 @@ import { useOnboarding } from "../../context/OnboardingContext";
 
 export default function Sidebar() {
   const navigate = useNavigate();
-  const { signOut, isReviewer } = useAuth();
+  const { signOut, isReviewer, isStaff } = useAuth();
   const { resetOnboarding } = useOnboarding();
 
   const handleLogout = async () => {
@@ -56,6 +56,15 @@ export default function Sidebar() {
           <Link to="/admin/tools">
             🔎 Review listings
           </Link>
+        )}
+
+        {isStaff && (
+          <>
+            <Link to="/ops">📊 Operations</Link>
+            <Link to="/ops/requirements">📋 Requirements</Link>
+            <Link to="/ops/parties">👥 Buyers &amp; suppliers</Link>
+            <Link to="/ops/orders">🧾 Managed orders</Link>
+          </>
         )}
 
         <button type="button" onClick={handleLogout}>

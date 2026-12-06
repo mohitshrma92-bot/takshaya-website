@@ -12,6 +12,9 @@ import { useAuth } from "../context/AuthContext";
  * requireReviewer: only Takshaya reviewers (platform_admin or
  * kyc_reviewer in the staff_users table) may open the page.
  *
+ * requireStaff: any Takshaya team member (admin, KYC reviewer, operations
+ * or finance) may open the page.
+ *
  * This only controls what the browser shows. The real protection is the
  * row-level security in supabase/migrations, which is enforced by the
  * database itself.
@@ -20,6 +23,7 @@ export default function ProtectedRoute({
   children,
   requireApproved = false,
   requireReviewer = false,
+  requireStaff = false,
 }) {
   const {
     session,
@@ -27,6 +31,7 @@ export default function ProtectedRoute({
     applicationLoading,
     isApproved,
     isReviewer,
+    isStaff,
     staffLoading,
   } = useAuth();
   const location = useLocation();
@@ -34,7 +39,7 @@ export default function ProtectedRoute({
   if (
     loading ||
     (session && requireApproved && applicationLoading) ||
-    (session && requireReviewer && staffLoading)
+    ((requireReviewer || requireStaff) && session && staffLoading)
   ) {
     return (
       <div role="status" style={{ padding: "48px", textAlign: "center" }}>
@@ -51,6 +56,10 @@ export default function ProtectedRoute({
         state={{ from: location.pathname }}
       />
     );
+  }
+
+  if (requireStaff && !isStaff) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   if (requireReviewer && !isReviewer) {

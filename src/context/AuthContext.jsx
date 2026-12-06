@@ -154,6 +154,7 @@ export function AuthProvider({ children }) {
       application,
       isApproved: application?.status === APPLICATION_STATUS.APPROVED,
       staffRole,
+      isStaff: Boolean(staffRole),
       isReviewer:
         staffRole === "platform_admin" || staffRole === "kyc_reviewer",
       staffLoading,
