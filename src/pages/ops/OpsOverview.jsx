@@ -17,9 +17,11 @@ const Card = ({ label, value, sub }) => (
 
 export default function OpsOverview() {
   const [k, setK] = useState(null);
+  const [cash, setCash] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    supabase.rpc("ops_cash").then(({ data }) => setCash(data));
     supabase.rpc("ops_kpis").then(({ data, error: err }) => {
       if (err) {
         console.error("Could not load figures:", err);
@@ -53,10 +55,22 @@ export default function OpsOverview() {
               <Card label="Quotes received" value={k.quotes_received} />
               <Card label="Orders" value={k.orders_total} sub={`${k.orders_completed} completed · ${k.repeat_buyers} repeat buyers`} />
               <Card label="Order value (GMV)" value={rupees(k.gmv_total)} sub="Not our revenue" />
-              <Card label="Takshaya revenue" value={rupees(k.revenue_total)} sub="Commission + service + margin" />
+              <Card label="Takshaya revenue" value={rupees(k.revenue_total)} sub="Margin on orders" />
               <Card label="Contribution" value={rupees(k.contribution_total)} sub="After direct costs" />
               <Card label="Overdue to collect" value={rupees(k.overdue_amount)} sub={`${k.overdue_count} orders`} />
             </div>
+
+            {cash && (
+              <>
+                <h2>Cash position</h2>
+                <div className="tl-grid">
+                  <Card label="Paid to suppliers, not yet collected" value={rupees(cash.paid_out_not_collected)} sub="Cash we have out" />
+                  <Card label="Buyer invoiced, not yet collected" value={rupees(cash.receivable)} sub="Incl. GST and freight" />
+                  <Card label="Still to pay suppliers" value={rupees(cash.payable_to_suppliers)} />
+                  <Card label="Collected, supplier not yet paid" value={rupees(cash.collected_not_paid_out)} />
+                </div>
+              </>
+            )}
 
             <h2>Requirements by stage</h2>
             <div className="tl-actions">

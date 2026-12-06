@@ -59,6 +59,9 @@ export function ManagedOrderDetail() {
     setF({
       status: d.status, invoice_no: d.invoice_no ?? "", invoice_date: d.invoice_date ?? "", collect_due: d.collect_due ?? "",
       collected_on: d.collected_on ?? "", supplier_paid_on: d.supplier_paid_on ?? "", delivered_on: d.delivered_on ?? "",
+      buyer_fee_pct: d.buyer_fee_pct, supplier_fee_pct: d.supplier_fee_pct, gst_rate: d.gst_rate,
+      freight_amount: d.freight_amount, supplier_invoice_no: d.supplier_invoice_no ?? "",
+      supplier_invoice_date: d.supplier_invoice_date ?? "",
       commission_revenue: d.commission_revenue, service_revenue: d.service_revenue, product_margin: d.product_margin,
       direct_costs: d.direct_costs, notes: d.notes ?? "",
     });
@@ -72,9 +75,20 @@ export function ManagedOrderDetail() {
     const row = {
       status: f.status, invoice_no: clean(f.invoice_no), invoice_date: clean(f.invoice_date), collect_due: clean(f.collect_due),
       collected_on: clean(f.collected_on), supplier_paid_on: clean(f.supplier_paid_on), delivered_on: clean(f.delivered_on),
-      commission_revenue: num(f.commission_revenue) ?? 0, service_revenue: num(f.service_revenue) ?? 0,
-      product_margin: num(f.product_margin) ?? 0, direct_costs: num(f.direct_costs) ?? 0, notes: clean(f.notes),
+      direct_costs: num(f.direct_costs) ?? 0, notes: clean(f.notes),
     };
+    if (priced) {
+      Object.assign(row, {
+        buyer_fee_pct: num(f.buyer_fee_pct) ?? 2.5, supplier_fee_pct: num(f.supplier_fee_pct) ?? 2.5,
+        gst_rate: num(f.gst_rate) ?? 18, freight_amount: num(f.freight_amount) ?? 0,
+        supplier_invoice_no: clean(f.supplier_invoice_no), supplier_invoice_date: clean(f.supplier_invoice_date),
+      });
+    } else {
+      Object.assign(row, {
+        commission_revenue: num(f.commission_revenue) ?? 0, service_revenue: num(f.service_revenue) ?? 0,
+        product_margin: num(f.product_margin) ?? 0,
+      });
+    }
     const { error } = await supabase.from("managed_orders").update(row).eq("id", id);
     if (error) { console.error(error); setMsg({ type: "error", text: "Could not save." }); return; }
     setMsg({ type: "success", text: "Saved." });
@@ -90,7 +104,12 @@ export function ManagedOrderDetail() {
 
   if (!o || !f) return <DashboardLayout><div className="tl-page">{msg.text ? <p className="tl-msg error">{msg.text}</p> : <p role="status">Loading...</p>}</div></DashboardLayout>;
 
-  const revenue = (num(f.commission_revenue) ?? 0) + (num(f.service_revenue) ?? 0) + (num(f.product_margin) ?? 0);
+  const priced = o.base_amount != null;
+  const base = Number(o.base_amount ?? 0);
+  const buyerPrice = priced ? base * (1 + (num(f.buyer_fee_pct) ?? 0) / 100) : o.gmv;
+  const payout = priced ? base * (1 - (num(f.supplier_fee_pct) ?? 0) / 100) : null;
+  const buyerTotal = priced ? buyerPrice * (1 + (num(f.gst_rate) ?? 0) / 100) + (num(f.freight_amount) ?? 0) : null;
+  const revenue = priced ? buyerPrice - payout : (num(f.commission_revenue) ?? 0) + (num(f.service_revenue) ?? 0) + (num(f.product_margin) ?? 0);
   const contribution = revenue - (num(f.direct_costs) ?? 0);
 
   return (
@@ -103,7 +122,9 @@ export function ManagedOrderDetail() {
         {o.requirement_id && <p><Link to={`/ops/requirements/${o.requirement_id}`}>View the requirement and quotes</Link></p>}
 
         <div className="tl-grid">
-          <div className="tl-card"><div className="tl-meta">Order value (not our revenue)</div><div className="tl-money">{rupees(o.gmv)}</div></div>
+          <div className="tl-card"><div className="tl-meta">{priced ? "Buyer price (before GST)" : "Order value (not our revenue)"}</div><div className="tl-money">{rupees(buyerPrice)}</div></div>
+          {priced && <div className="tl-card"><div className="tl-meta">Supplier is paid</div><div className="tl-money">{rupees(payout)}</div></div>}
+          {priced && <div className="tl-card"><div className="tl-meta">Buyer invoice total (GST + freight)</div><div className="tl-money">{rupees(buyerTotal)}</div></div>}
           <div className="tl-card"><div className="tl-meta">Our revenue</div><div className="tl-money">{rupees(revenue)}</div></div>
           <div className="tl-card"><div className="tl-meta">Contribution</div><div className="tl-money">{rupees(contribution)}</div></div>
         </div>
@@ -116,12 +137,25 @@ export function ManagedOrderDetail() {
               {Object.entries(MORDER_STATUSES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </label>
+          {priced && (
+            <fieldset disabled={!canEdit}>
+              <legend>Pricing (supplier quote {rupees(base)})</legend>
+              <div className="tl-two">
+                <label>Buyer fee (%)<input type="number" min="0" max="20" step="0.01" value={f.buyer_fee_pct} onChange={(e) => set("buyer_fee_pct", e.target.value)} /></label>
+                <label>Supplier fee (%)<input type="number" min="0" max="20" step="0.01" value={f.supplier_fee_pct} onChange={(e) => set("supplier_fee_pct", e.target.value)} /></label>
+                <label>GST (%)<input type="number" min="0" max="40" step="0.01" value={f.gst_rate} onChange={(e) => set("gst_rate", e.target.value)} /></label>
+                <label>Freight to buyer (₹)<input type="number" min="0" step="0.01" value={f.freight_amount} onChange={(e) => set("freight_amount", e.target.value)} /></label>
+                <label>Supplier invoice number<input maxLength={100} value={f.supplier_invoice_no} onChange={(e) => set("supplier_invoice_no", e.target.value)} /></label>
+                <label>Supplier invoice date<input type="date" value={f.supplier_invoice_date} onChange={(e) => set("supplier_invoice_date", e.target.value)} /></label>
+              </div>
+            </fieldset>
+          )}
           <fieldset disabled={!canEdit}>
-            <legend>Revenue and costs (₹)</legend>
+            <legend>{priced ? "Other direct costs (₹)" : "Revenue and costs (₹)"}</legend>
             <div className="tl-two">
-              <label>Commission<input type="number" min="0" step="0.01" value={f.commission_revenue} onChange={(e) => set("commission_revenue", e.target.value)} /></label>
+              {!priced && <><label>Commission<input type="number" min="0" step="0.01" value={f.commission_revenue} onChange={(e) => set("commission_revenue", e.target.value)} /></label>
               <label>Service fee<input type="number" min="0" step="0.01" value={f.service_revenue} onChange={(e) => set("service_revenue", e.target.value)} /></label>
-              <label>Product margin<input type="number" min="0" step="0.01" value={f.product_margin} onChange={(e) => set("product_margin", e.target.value)} /></label>
+              <label>Product margin<input type="number" min="0" step="0.01" value={f.product_margin} onChange={(e) => set("product_margin", e.target.value)} /></label></>}
               <label>Direct costs<input type="number" min="0" step="0.01" value={f.direct_costs} onChange={(e) => set("direct_costs", e.target.value)} /></label>
             </div>
           </fieldset>

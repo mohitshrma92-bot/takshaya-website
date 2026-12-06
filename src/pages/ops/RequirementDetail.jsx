@@ -76,9 +76,9 @@ export default function RequirementDetail() {
   const createOrder = async (e) => {
     e.preventDefault();
     const { data, error } = await supabase.rpc("create_order_from_quote", {
-      p_quote_id: deal.quote_id, p_model: deal.model, p_commission: num(deal.commission) ?? 0,
-      p_service: num(deal.service) ?? 0, p_margin: num(deal.margin) ?? 0,
-      p_direct_costs: num(deal.costs) ?? 0, p_po: clean(deal.po),
+      p_quote_id: deal.quote_id, p_buyer_fee_pct: num(deal.buyerFee) ?? 2.5,
+      p_supplier_fee_pct: num(deal.supplierFee) ?? 2.5, p_gst_rate: num(deal.gst) ?? 18,
+      p_freight: num(deal.freight) ?? 0, p_direct_costs: num(deal.costs) ?? 0, p_po: clean(deal.po),
     });
     if (error) { console.error(error); setMsg({ type: "error", text: error.message?.length < 160 ? error.message : "Could not create the order." }); return; }
     navigate(`/ops/orders/${data}`);
@@ -165,7 +165,7 @@ export default function RequirementDetail() {
                           {q.status === "RECEIVED" && <button className="tl-btn secondary" onClick={() => setQuoteStatus(q.id, "SHORTLISTED")}>Shortlist</button>}
                           {["RECEIVED", "SHORTLISTED"].includes(q.status) && <button className="tl-btn" onClick={() => setQuoteStatus(q.id, "SELECTED")}>Select</button>}
                           {q.status === "SELECTED" && (
-                            <button className="tl-btn" onClick={() => setDeal({ quote_id: q.id, model: "agency", commission: "", service: "", margin: "", costs: "", po: "" })}>Create order</button>
+                            <button className="tl-btn" onClick={() => setDeal({ quote_id: q.id, base: q.amount, buyerFee: "2.5", supplierFee: "2.5", gst: "18", freight: "", costs: "", po: "" })}>Create order</button>
                           )}
                           {q.status !== "REJECTED" && q.status !== "SELECTED" && <button className="tl-btn secondary" onClick={() => setQuoteStatus(q.id, "REJECTED")}>Not selected</button>}
                           {q.status === "SELECTED" && <button className="tl-btn secondary" onClick={() => setQuoteStatus(q.id, "SHORTLISTED")}>Unselect</button>}
@@ -216,20 +216,30 @@ export default function RequirementDetail() {
         {deal && (
           <form className="tl-form" onSubmit={createOrder} style={{ marginTop: 16 }}>
             <h2 style={{ margin: 0 }}>Create order from the selected quote</h2>
-            <p className="tl-hint">Enter what Takshaya earns on this order. The order value itself is the quote price and is not our revenue.</p>
-            <label>How we earn on it
-              <select value={deal.model} onChange={(e) => setDeal({ ...deal, model: e.target.value })}>
-                <option value="agency">Agency (commission / service fee)</option>
-                <option value="reseller">Reseller (we buy and sell)</option>
-              </select>
-            </label>
+            <p className="tl-hint">
+              Takshaya buys from the supplier and sells to the buyer. The buyer is charged the quote plus the buyer fee,
+              the supplier is paid the quote minus the supplier fee. GST and freight are added to the buyer's invoice.
+            </p>
             <div className="tl-two">
-              <label>Commission (₹)<input type="number" min="0" step="0.01" value={deal.commission} onChange={(e) => setDeal({ ...deal, commission: e.target.value })} /></label>
-              <label>Service fee (₹)<input type="number" min="0" step="0.01" value={deal.service} onChange={(e) => setDeal({ ...deal, service: e.target.value })} /></label>
-              <label>Product margin (₹)<input type="number" min="0" step="0.01" value={deal.margin} onChange={(e) => setDeal({ ...deal, margin: e.target.value })} /></label>
-              <label>Direct costs (₹)<input type="number" min="0" step="0.01" value={deal.costs} onChange={(e) => setDeal({ ...deal, costs: e.target.value })} /></label>
+              <label>Buyer fee (%)<input type="number" min="0" max="20" step="0.01" value={deal.buyerFee} onChange={(e) => setDeal({ ...deal, buyerFee: e.target.value })} /></label>
+              <label>Supplier fee (%)<input type="number" min="0" max="20" step="0.01" value={deal.supplierFee} onChange={(e) => setDeal({ ...deal, supplierFee: e.target.value })} /></label>
+              <label>GST (%)<input type="number" min="0" max="40" step="0.01" value={deal.gst} onChange={(e) => setDeal({ ...deal, gst: e.target.value })} /></label>
+              <label>Freight to buyer (₹)<input type="number" min="0" step="0.01" value={deal.freight} onChange={(e) => setDeal({ ...deal, freight: e.target.value })} /></label>
+              <label>Other direct costs (₹)<input type="number" min="0" step="0.01" value={deal.costs} onChange={(e) => setDeal({ ...deal, costs: e.target.value })} /></label>
               <label>Buyer PO number<input maxLength={100} value={deal.po} onChange={(e) => setDeal({ ...deal, po: e.target.value })} /></label>
             </div>
+            {(() => {
+              const base = Number(deal.base), b = num(deal.buyerFee) ?? 0, sp = num(deal.supplierFee) ?? 0;
+              const price = base * (1 + b / 100), payout = base * (1 - sp / 100);
+              return (
+                <div className="tl-subcard">
+                  <span>Supplier quote: <strong>{rupees(base)}</strong></span>
+                  <span>Buyer is charged: <strong>{rupees(price)}</strong> + GST + freight</span>
+                  <span>Supplier is paid: <strong>{rupees(payout)}</strong></span>
+                  <span>Takshaya keeps: <strong>{rupees(price - payout)}</strong></span>
+                </div>
+              );
+            })()}
             <div className="tl-actions">
               <button className="tl-btn">Create order</button>
               <button type="button" className="tl-btn secondary" onClick={() => setDeal(null)}>Cancel</button>
