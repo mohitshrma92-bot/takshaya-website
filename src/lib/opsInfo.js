@@ -1,17 +1,6 @@
 /* Labels for the Takshaya team's operations screens. */
 
-export const CATEGORIES = [
-  { value: "moulds_dies", label: "Moulds & dies" },
-  { value: "mould_components", label: "Mould components" },
-  { value: "industrial_spares", label: "Industrial spares" },
-  { value: "manufacturing_services", label: "Manufacturing services" },
-  { value: "raw_materials", label: "Raw materials" },
-  { value: "machinery_equipment", label: "Machinery & equipment" },
-  { value: "inspection_testing", label: "Inspection & testing" },
-  { value: "logistics_support", label: "Logistics & support" },
-];
-
-export const categoryLabel = (v) => CATEGORIES.find((c) => c.value === v)?.label || v;
+export { CATEGORIES, categoryLabel } from "./categories";
 
 export const PARTY_KINDS = [
   { value: "buyer", label: "Buyer" },

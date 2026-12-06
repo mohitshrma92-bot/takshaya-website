@@ -73,3 +73,10 @@
 .td-about { margin-top: 28px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
 .td-about h2 { margin: 18px 0 0; }
 @media (max-width: 820px) { .td-layout { grid-template-columns: 1fr; gap: 20px; } }
+
+/* Marketplace category tabs */
+.mk-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.mk-cats button { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #0e2340; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.mk-cats button span { margin-left: 6px; color: #64748b; font-weight: 500; }
+.mk-cats button.active { background: #0e2340; border-color: #0e2340; color: #fff; }
+.mk-cats button.active span { color: #cbd5e1; }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
+import { categoryLabel } from "../../lib/categories";
 import { TOOL_STATUS_LABELS, toolTypeLabel } from "../../lib/toolInfo";
 import "../../Styles/listings.css";
 
@@ -18,7 +19,7 @@ export default function MyTools() {
     const { data, error } = await supabase
       .from("tools")
       .select(
-        "id, tool_code, tool_type, title, city, state, status, rejection_reason, photos, ownership_proof_path, updated_at"
+        "id, tool_code, category, tool_type, title, city, state, status, rejection_reason, photos, ownership_proof_path, updated_at"
       )
       .order("updated_at", { ascending: false });
 
@@ -111,7 +112,7 @@ export default function MyTools() {
                 </div>
                 <h3>{tool.title}</h3>
                 <div className="tl-meta">
-                  {tool.tool_code} · {toolTypeLabel(tool.tool_type)}
+                  {tool.tool_code} · {categoryLabel(tool.category)}{tool.category === "moulds_dies" ? ` · ${toolTypeLabel(tool.tool_type)}` : ""}
                   {tool.city || tool.state
                     ? ` · ${[tool.city, tool.state].filter(Boolean).join(", ")}`
                     : ""}

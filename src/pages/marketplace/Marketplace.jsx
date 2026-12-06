@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { getPhotoUrls } from "../../lib/toolFiles";
+import { CATEGORIES, categoryLabel, isTooling } from "../../lib/categories";
 import { INDIAN_STATES, TOOL_TYPES, toolTypeLabel } from "../../lib/toolInfo";
 import "../../Styles/listings.css";
 
@@ -18,6 +19,12 @@ export default function Marketplace() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const category = CATEGORIES.some((c) => c.value === params.get("category")) ? params.get("category") : "";
+  const setCategory = (value) => {
+    setType("");
+    setParams(value ? { category: value } : {}, { replace: true });
+  };
   const [type, setType] = useState("");
   const [state, setState] = useState("");
 
@@ -26,7 +33,7 @@ export default function Marketplace() {
     (async () => {
       const { data, error: err } = await supabase
         .from("marketplace_tools")
-        .select("id, tool_code, tool_type, title, industry, city, state, condition_grade, total_shots, photos")
+        .select("id, tool_code, category, tool_type, title, industry, city, state, condition_grade, total_shots, photos")
         .order("created_at", { ascending: false });
 
       if (!active) return;
@@ -52,19 +59,41 @@ export default function Marketplace() {
     const q = search.trim().toLowerCase();
     return tools.filter(
       (t) =>
+        (!category || t.category === category) &&
         (!type || t.tool_type === type) &&
         (!state || t.state === state) &&
         (!q || `${t.title} ${t.industry ?? ""} ${t.tool_code}`.toLowerCase().includes(q))
     );
-  }, [tools, search, type, state]);
+  }, [tools, search, category, type, state]);
+
+  const counts = useMemo(() => {
+    const c = {};
+    tools.forEach((t) => { c[t.category] = (c[t.category] ?? 0) + 1; });
+    return c;
+  }, [tools]);
 
   return (
     <DashboardLayout>
       <div className="tl-page">
         <div className="tl-head">
           <h1>Marketplace</h1>
-          <Link className="tl-btn" to="/rfq/create">Request a tool</Link>
+          <Link className="tl-btn" to="/rfq/create">Send a requirement</Link>
         </div>
+
+        <div className="mk-cats" role="tablist" aria-label="Categories">
+          <button type="button" role="tab" aria-selected={!category} className={!category ? "active" : ""} onClick={() => setCategory("")}>
+            All <span>{tools.length}</span>
+          </button>
+          {CATEGORIES.map((c) => (
+            <button
+              type="button" role="tab" key={c.value} aria-selected={category === c.value}
+              className={category === c.value ? "active" : ""} onClick={() => setCategory(c.value)}
+            >
+              {c.label} <span>{counts[c.value] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+        {category && <p className="tl-hint">{CATEGORIES.find((c) => c.value === category)?.blurb}</p>}
 
         <div className="tl-filters">
           <input
@@ -73,10 +102,12 @@ export default function Marketplace() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search tools"
           />
-          <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Tool type">
-            <option value="">All types</option>
-            {TOOL_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
+          {(!category || category === "moulds_dies") && (
+            <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Tool type">
+              <option value="">All types</option>
+              {TOOL_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </select>
+          )}
           <select value={state} onChange={(e) => setState(e.target.value)} aria-label="State">
             <option value="">All states</option>
             {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -87,7 +118,7 @@ export default function Marketplace() {
         {loading && <p role="status">Loading...</p>}
         {!loading && !error && visible.length === 0 && (
           <p>
-            No tools match right now. You can{" "}
+            Nothing matches right now. You can{" "}
             <Link to="/rfq/create">send a request</Link> and verified owners will quote.
           </p>
         )}
@@ -105,11 +136,12 @@ export default function Marketplace() {
                 <div className="tl-tile-body">
                   <h3>{t.title}</h3>
                   <div className="tl-meta">
-                    {toolTypeLabel(t.tool_type)}
+                    {categoryLabel(t.category)}{t.category === "moulds_dies" ? ` · ${toolTypeLabel(t.tool_type)}` : ""}
                     {t.state ? ` · ${t.city ? t.city + ", " : ""}${t.state}` : ""}
                   </div>
                   <div className="tl-meta">
-                    Condition {t.condition_grade || "-"} · {t.total_shots.toLocaleString("en-IN")} shots
+                    Condition {t.condition_grade || "-"}
+                    {isTooling(t.category) ? ` · ${t.total_shots.toLocaleString("en-IN")} shots` : ""}
                   </div>
                 </div>
               </Link>
