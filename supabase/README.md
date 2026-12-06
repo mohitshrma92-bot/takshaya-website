@@ -61,6 +61,20 @@ To also send them by email through Resend:
 
 If you do not do steps 1-3, notifications still work inside the site; only the email is skipped.
 
+### Seventh script (managed operations, team only)
+
+Run `migrations/007_managed_operations.sql` after 003. It adds the Takshaya team's own working tables: buyers and suppliers (a simple CRM), requirements, supplier quotes, managed orders with revenue and costs, and notes. Only people in `staff_users` can see or change them (admin and operations edit, finance can update order money fields). Members never see any of it.
+
+The team uses it at `/ops` on the website: log a buyer's requirement, ask suppliers for quotes, compare them side by side, select one, create the order with your commission or margin, then track invoice and collection dates. The overview shows contacts, requirements, orders, revenue, contribution and overdue collections. Order value is shown separately and is never counted as revenue.
+
+### Eighth script (order pricing)
+
+Run `migrations/008_order_pricing.sql` after 007. Takshaya is the seller of record: the buyer is charged the supplier's quote plus 2.5%, the supplier is paid the quote minus 2.5%, and Takshaya keeps the difference. GST (18% by default) and freight are added to the buyer's invoice. The percentages can be changed on each order.
+
+Example: quote 1,00,000, buyer price 1,02,500, supplier payout 97,500, Takshaya margin 5,000.
+
+The database works the buyer price, supplier payout and margin out itself, so nobody can type them in by hand. The overview also shows a cash position: money paid to suppliers before the buyer has paid, invoices not yet collected, and what is still owed to suppliers.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:

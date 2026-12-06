@@ -54,6 +54,11 @@ import RFQInbox from "./pages/rfq/RFQInbox";
 import Notifications from "./pages/Notifications";
 
 // Orders
+import OpsOverview from "./pages/ops/OpsOverview";
+import Parties from "./pages/ops/Parties";
+import { RequirementList, RequirementNew } from "./pages/ops/Requirements";
+import RequirementDetail from "./pages/ops/RequirementDetail";
+import { ManagedOrderList, ManagedOrderDetail } from "./pages/ops/ManagedOrders";
 import Orders from "./pages/orders/Orders";
 import OrderDetail from "./pages/orders/OrderDetail";
 
@@ -209,6 +214,69 @@ function App() {
           }
         />
 
+
+        <Route
+          path="/ops"
+          element={
+            <ProtectedRoute requireStaff>
+              <OpsOverview />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/parties"
+          element={
+            <ProtectedRoute requireStaff>
+              <Parties />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/requirements"
+          element={
+            <ProtectedRoute requireStaff>
+              <RequirementList />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/requirements/new"
+          element={
+            <ProtectedRoute requireStaff>
+              <RequirementNew />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/requirements/:id"
+          element={
+            <ProtectedRoute requireStaff>
+              <RequirementDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/orders"
+          element={
+            <ProtectedRoute requireStaff>
+              <ManagedOrderList />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/orders/:id"
+          element={
+            <ProtectedRoute requireStaff>
+              <ManagedOrderDetail />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/admin/tools"
