@@ -79,6 +79,10 @@ The database works the buyer price, supplier payout and margin out itself, so no
 
 Run `migrations/009_listing_categories.sql` after 003. Every listing gets one of the eight categories shown on the website, and the marketplace gets category tabs with counts. Existing listings become "Moulds & dies". Changing the category of a live listing sends it back for review, like any other edit. Shots and mould specifications apply only to moulds, dies and mould components.
 
+### Tenth script (categories on requests)
+
+Run `migrations/010_rfq_categories.sql` after 009. Requests now carry one of the eight categories. Open requests notify owners who have a live listing in that category, and an open request can be quoted only with a listing in the same category. Owners can filter their inbox by category. Existing requests become "Moulds & dies".
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
