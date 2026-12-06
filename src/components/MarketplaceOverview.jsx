@@ -25,7 +25,7 @@ const capabilities = [
   { icon: ClipboardList, title: "Managed RFQ process", text: "One point of coordination for supplier discovery, quotations and follow-ups." },
   { icon: BadgeCheck, title: "Supplier verification", text: "Business and capability checks appropriate to the product or service category." },
   { icon: ShieldCheck, title: "Inspection coordination", text: "Independent inspection and documentation can be arranged where required." },
-  { icon: Truck, title: "Delivery coordination", text: "Connect procurement with packaging, transport and delivery support." },
+  { icon: Truck, title: "Order follow-up", text: "We follow each order through to delivery and keep you updated on progress." },
 ];
 
 export default function MarketplaceOverview() {
@@ -95,7 +95,7 @@ export default function MarketplaceOverview() {
           <ul>
             <li><CircleCheck size={16} /> One point of contact</li>
             <li><CircleCheck size={16} /> Supplier and quotation coordination</li>
-            <li><CircleCheck size={16} /> Optional inspection and logistics support</li>
+            <li><CircleCheck size={16} /> Optional inspection support</li>
           </ul>
         </div>
         <div className="tk-audience-card tk-audience-supplier" id="suppliers">
