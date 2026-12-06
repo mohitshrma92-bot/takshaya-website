@@ -87,6 +87,10 @@ Run `migrations/010_rfq_categories.sql` after 009. Requests now carry one of the
 
 Run `migrations/011_remove_logistics_category.sql` after 007, 009 and 010. "Logistics & support" is no longer a category. Anything filed under it is kept: buyers and suppliers lose that tag, and requirements, listings and requests move to "Manufacturing services".
 
+### Twelfth script (shipments)
+
+Run `migrations/012_shipments.sql` after 007 and 008. After an order is confirmed, the team records delivery on the order: transport partner, booking and LR numbers, tracking link, addresses, quoted and actual cost, and when the transporter was paid. The buyer is charged the actual cost (the quote until the real cost is known) plus a margin of up to 5%, which the database enforces. The charge flows into the buyer's invoice total, and the margin into the order's contribution. The cash position shows what is still owed to transporters. A transport partner's API can fill the same record later.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:

@@ -63,3 +63,14 @@ export const clean = (v) => {
 };
 
 export const num = (v) => (v === "" || v == null ? null : Number(v));
+
+export const SHIPMENT_STATUSES = {
+  PLANNED: "Planned",
+  BOOKED: "Booked",
+  IN_TRANSIT: "In transit",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+};
+
+/* The most Takshaya may add to the transport cost when charging the buyer (also enforced in the database). */
+export const MAX_FREIGHT_MARGIN = 5;

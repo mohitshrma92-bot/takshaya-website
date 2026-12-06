@@ -68,6 +68,7 @@ export default function OpsOverview() {
                   <Card label="Buyer invoiced, not yet collected" value={rupees(cash.receivable)} sub="Incl. GST and freight" />
                   <Card label="Still to pay suppliers" value={rupees(cash.payable_to_suppliers)} />
                   <Card label="Collected, supplier not yet paid" value={rupees(cash.collected_not_paid_out)} />
+                  {cash.payable_to_transporters != null && <Card label="Still to pay transporters" value={rupees(cash.payable_to_transporters)} />}
                 </div>
               </>
             )}
