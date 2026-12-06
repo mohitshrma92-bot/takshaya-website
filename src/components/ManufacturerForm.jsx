@@ -24,7 +24,7 @@ export default function ManufacturerForm() {
             <option>Raw materials</option>
             <option>Machinery and equipment</option>
             <option>Inspection, maintenance or repair</option>
-            <option>Logistics or other factory requirement</option>
+            <option>Other factory requirement</option>
           </select>
           <input type="text" name="Quantity and Delivery Location" placeholder="Quantity and delivery location" />
           <textarea className="tk-full" name="Requirement Details" placeholder="Describe the product, specification, part number, service or delivery requirement" rows="5" required />

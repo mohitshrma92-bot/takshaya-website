@@ -11,7 +11,7 @@ alter table public.rfqs
 alter table public.rfqs drop constraint if exists rfqs_category_check;
 alter table public.rfqs add constraint rfqs_category_check check (category in (
   'moulds_dies', 'mould_components', 'industrial_spares', 'manufacturing_services',
-  'raw_materials', 'machinery_equipment', 'inspection_testing', 'logistics_support'));
+  'raw_materials', 'machinery_equipment', 'inspection_testing'));
 
 create index if not exists rfqs_category_idx on public.rfqs (category);
 

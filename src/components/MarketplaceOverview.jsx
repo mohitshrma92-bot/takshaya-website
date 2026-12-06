@@ -12,7 +12,6 @@ const categories = [
   { icon: PackageSearch, title: "Raw Materials", detail: "Request quotations for polymers, tool steel, metals and more." },
   { icon: Gauge, title: "Machinery & Equipment", detail: "Source new and pre-owned machinery and production equipment." },
   { icon: FlaskConical, title: "Inspection & Testing", detail: "Coordinate quality checks, tooling inspection and measurement." },
-  { icon: Truck, title: "Logistics & Support", detail: "Arrange industrial transport, installation and maintenance support." },
 ];
 
 const steps = [

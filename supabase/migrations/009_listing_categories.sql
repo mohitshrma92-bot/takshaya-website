@@ -11,7 +11,7 @@ alter table public.tools
 alter table public.tools drop constraint if exists tools_category_check;
 alter table public.tools add constraint tools_category_check check (category in (
   'moulds_dies', 'mould_components', 'industrial_spares', 'manufacturing_services',
-  'raw_materials', 'machinery_equipment', 'inspection_testing', 'logistics_support'));
+  'raw_materials', 'machinery_equipment', 'inspection_testing'));
 
 create index if not exists tools_category_idx on public.tools (category) where status = 'AVAILABLE';
 

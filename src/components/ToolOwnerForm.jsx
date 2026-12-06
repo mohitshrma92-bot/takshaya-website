@@ -21,7 +21,7 @@ export default function ToolOwnerForm() {
             <option>Industrial distributor / trader</option>
             <option>Tool room</option>
             <option>Manufacturing service provider</option>
-            <option>Inspection / logistics / maintenance partner</option>
+            <option>Inspection / maintenance partner</option>
           </select>
           <input type="text" name="Location" placeholder="Business location" />
           <textarea className="tk-full" name="Products and Capabilities" placeholder="Products, brands, machines, services or capabilities you offer" rows="5" required />

@@ -8,7 +8,6 @@ export const CATEGORIES = [
   { value: "raw_materials", label: "Raw materials", blurb: "Polymers, tool steel, metals" },
   { value: "machinery_equipment", label: "Machinery & equipment", blurb: "New and pre-owned production equipment" },
   { value: "inspection_testing", label: "Inspection & testing", blurb: "Quality checks, tooling inspection, measurement" },
-  { value: "logistics_support", label: "Logistics & support", blurb: "Industrial transport, installation, maintenance" },
 ];
 
 export const categoryLabel = (v) => CATEGORIES.find((c) => c.value === v)?.label || v || "";
