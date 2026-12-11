@@ -149,7 +149,7 @@ export default function OrderDetail() {
       supabase.from("order_events").select("*").eq("order_id", id).order("at"),
       supabase.from("usage_logs").select("*").eq("order_id", id).order("shots_start"),
       supabase.from("inspections").select("*").eq("order_id", id),
-      supabase.from("payments").select("*").eq("order_id", id).order("at"),
+      supabase.from("my_payments").select("*").eq("order_id", id).order("at"),
     ]);
     setOrder(o.data ?? null);
     setEvents(e.data ?? []);
@@ -246,8 +246,13 @@ export default function OrderDetail() {
         </div>
         <h1>{order.tool_title}</h1>
         <p className="tl-meta">
-          {order.order_no} · {order.tool_code} · {rupees(order.amount)} · placed {formatDate(order.created_at)}
+          {order.order_no} · {order.tool_code} · {order.i_am_seller && !order.i_am_buyer ? "You will be settled " : ""}{rupees(order.amount)} · placed {formatDate(order.created_at)}
         </p>
+        {order.base_amount != null && (
+          <p className="tl-meta">
+            Team view: seller quote {rupees(order.base_amount)} · buyer price {rupees(order.buyer_price)} ({order.buyer_fee_pct}%) · seller payout {rupees(order.supplier_payout)} ({order.supplier_fee_pct}%) · Takshaya keeps {rupees(order.buyer_price - order.supplier_payout)}
+          </p>
+        )}
         <div className="rv-grid">
           <div className="rv-field"><span>Buyer</span><strong>{order.buyer_name}</strong></div>
           <div className="rv-field"><span>Tool owner</span><strong>{order.seller_name}</strong></div>
@@ -384,7 +389,7 @@ export default function OrderDetail() {
           <div className="tl-list">
             {payments.map((p) => (
               <div className="tl-subcard" key={p.id}>
-                <strong>{MILESTONE_LABELS[p.milestone]}: {rupees(p.amount)}</strong>
+                <strong>{MILESTONE_LABELS[p.milestone]}{p.amount != null ? `: ${rupees(p.amount)}` : ""}</strong>
                 <div className="tl-meta">
                   {PAYMENT_STATUS_LABELS[p.status]}
                   {p.provider ? ` · ${p.provider}` : ""}{p.provider_ref ? ` · ${p.provider_ref}` : ""} · {stamp(p.at)}
