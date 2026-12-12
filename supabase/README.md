@@ -104,6 +104,10 @@ The percentages are fixed on each quote when it is sent, so changing them later 
 
 Neither side sees the fee or the other's figure. The money columns on orders can no longer be read directly: people read orders through `my_orders` and payments through `my_payments`, which show each person only their own amounts. Your team sees the seller quote, buyer price, payout and the difference.
 
+### Fourteenth script (fee rates screen)
+
+Run `migrations/014_fee_settings.sql` after 013. The team can then open **Fee rates** (`/ops/fees`) to see the buyer and seller fee rates with a live example. Only a platform admin can change them. A rate must be between 0 and 20, every change is logged with the old and new values, and a change applies to quotes sent from then on. Quotes already sent and orders already placed keep their rates.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
