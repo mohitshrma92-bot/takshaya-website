@@ -27,6 +27,7 @@ export default function Parties() {
   const [form, setForm] = useState(null);
   const [editId, setEditId] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
 
   const load = async () => {
@@ -35,6 +36,19 @@ export default function Parties() {
     else setRows(data ?? []);
   };
   useEffect(() => { load(); }, []);
+
+  const importSignups = async () => {
+    setImporting(true); setMsg({ type: "", text: "" });
+    const { data, error } = await supabase.rpc("import_parties_from_signups");
+    setImporting(false);
+    if (error) {
+      console.error(error);
+      setMsg({ type: "error", text: "Could not import the sign-ups." });
+      return;
+    }
+    setMsg({ type: "success", text: `${data} companies from the website are in the list. Existing notes and statuses were kept.` });
+    load();
+  };
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const toggleCat = (c) =>
@@ -75,7 +89,12 @@ export default function Parties() {
         <div className="tl-head">
           <h1>Buyers &amp; suppliers</h1>
           {canEdit && !form && (
-            <button className="tl-btn" onClick={() => { setForm({ ...EMPTY }); setEditId(null); }}>+ Add</button>
+            <div className="tl-actions">
+              <button className="tl-btn secondary" disabled={importing} onClick={importSignups}>
+                {importing ? "Importing..." : "Import website sign-ups"}
+              </button>
+              <button className="tl-btn" onClick={() => { setForm({ ...EMPTY }); setEditId(null); }}>+ Add</button>
+            </div>
           )}
         </div>
         {msg.text && <p className={`tl-msg ${msg.type}`}>{msg.text}</p>}
@@ -149,6 +168,7 @@ export default function Parties() {
                     <span className="tl-chip">{partyKindLabel(p.kind)}</span>{" "}
                     <span className="tl-chip">{PARTY_STATUSES[p.status]}</span>{" "}
                     <span className={`tl-chip ${p.verification === "verified" ? "COMPLETED" : ""}`}>{VERIFICATION[p.verification]}</span>
+                    {p.user_id && <> <span className="tl-chip">Has an account</span></>}
                   </div>
                   <h3>{p.company_name}</h3>
                   <div className="tl-meta">
