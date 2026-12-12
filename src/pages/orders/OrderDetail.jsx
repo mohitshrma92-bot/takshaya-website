@@ -17,6 +17,8 @@ import {
   gradeLabel,
 } from "../../lib/orderInfo";
 import { formatDate, rupees } from "../../lib/rfqInfo";
+import ShipmentsPanel from "../ops/ShipmentsPanel";
+import { SHIPMENT_STATUSES } from "../../lib/opsInfo";
 import "../../Styles/listings.css";
 
 const stamp = (v) => (v ? new Date(v).toLocaleString("en-IN") : "");
@@ -137,6 +139,7 @@ export default function OrderDetail() {
   const [usage, setUsage] = useState([]);
   const [inspections, setInspections] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [deliveries, setDeliveries] = useState([]);
   const [photoUrls, setPhotoUrls] = useState({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -144,18 +147,20 @@ export default function OrderDetail() {
   const [shots, setShots] = useState({ start: "", end: "" });
 
   const load = useCallback(async () => {
-    const [o, e, u, i, p] = await Promise.all([
+    const [o, e, u, i, p, d] = await Promise.all([
       supabase.from("my_orders").select("*").eq("id", id).maybeSingle(),
       supabase.from("order_events").select("*").eq("order_id", id).order("at"),
       supabase.from("usage_logs").select("*").eq("order_id", id).order("shots_start"),
       supabase.from("inspections").select("*").eq("order_id", id),
       supabase.from("my_payments").select("*").eq("order_id", id).order("at"),
+      supabase.from("my_shipments").select("*").eq("order_id", id).order("created_at"),
     ]);
     setOrder(o.data ?? null);
     setEvents(e.data ?? []);
     setUsage(u.data ?? []);
     setInspections(i.data ?? []);
     setPayments(p.data ?? []);
+    setDeliveries(d.data ?? []);
     setLoading(false);
 
     const last = (u.data ?? []).reduce((m, x) => Math.max(m, Number(x.shots_end)), 0);
@@ -382,6 +387,41 @@ export default function OrderDetail() {
               </div>
             ))}
           </div>
+        )}
+
+        {(isBuyer || isSeller) && (
+          <>
+            <h2>Delivery</h2>
+            {order.freight != null && Number(order.freight) > 0 && isBuyer && (
+              <p className="tl-meta">Freight charged: <strong>{rupees(order.freight)}</strong></p>
+            )}
+            {deliveries.length === 0 ? (
+              <p className="tl-meta">Delivery has not been arranged yet. Takshaya arranges it after the order is confirmed and will let you know.</p>
+            ) : (
+              <div className="tl-list">
+                {deliveries.map((d) => (
+                  <div className="tl-subcard" key={d.id}>
+                    <strong>{d.leg === "return" ? "Return delivery" : "Delivery"}: {SHIPMENT_STATUSES[d.status]}</strong>
+                    <div className="tl-meta">
+                      {[d.provider, d.vehicle, d.booking_ref && `Booking ${d.booking_ref}`, d.lr_number && `LR ${d.lr_number}`].filter(Boolean).join(" · ")}
+                    </div>
+                    <div className="tl-meta">{d.pickup_address || "—"} → {d.delivery_address || "—"}</div>
+                    <div className="tl-meta">
+                      {d.pickup_date ? `Pickup ${formatDate(d.pickup_date)}` : ""}{d.delivered_on ? ` · Delivered ${formatDate(d.delivered_on)}` : ""}
+                      {isBuyer && d.charged_amount != null ? ` · Charge ${rupees(d.charged_amount)}` : ""}
+                    </div>
+                    {d.tracking_url && (
+                      <div className="tl-meta"><a href={d.tracking_url} target="_blank" rel="noopener noreferrer">Track shipment</a></div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {(ops || fin) && (
+          <ShipmentsPanel orderKey="site_order_id" orderId={order.id} canAdd={ops} canEdit={ops || fin} onChanged={load} />
         )}
 
         <h2>Payments</h2>
