@@ -55,6 +55,7 @@ import Notifications from "./pages/Notifications";
 
 // Orders
 import OpsOverview from "./pages/ops/OpsOverview";
+import FeeSettings from "./pages/ops/FeeSettings";
 import Parties from "./pages/ops/Parties";
 import { RequirementList, RequirementNew } from "./pages/ops/Requirements";
 import RequirementDetail from "./pages/ops/RequirementDetail";
@@ -256,6 +257,15 @@ function App() {
           element={
             <ProtectedRoute requireStaff>
               <RequirementDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/ops/fees"
+          element={
+            <ProtectedRoute requireStaff>
+              <FeeSettings />
             </ProtectedRoute>
           }
         />

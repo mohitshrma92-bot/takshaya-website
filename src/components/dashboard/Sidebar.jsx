@@ -64,6 +64,7 @@ export default function Sidebar() {
             <Link to="/ops/requirements">📋 Requirements</Link>
             <Link to="/ops/parties">👥 Buyers &amp; suppliers</Link>
             <Link to="/ops/orders">🧾 Managed orders</Link>
+            <Link to="/ops/fees">⚙️ Fee rates</Link>
           </>
         )}
 
