@@ -112,6 +112,10 @@ Run `migrations/014_fee_settings.sql` after 013. The team can then open **Fee ra
 
 Run `migrations/015_parties_from_signups.sql` after 007 and 011. Every company that signs up on the website now appears in **Buyers & suppliers** (contact, location, GSTIN, verification state, and the categories a seller has listed in), and the record updates when its application is submitted or reviewed. Whatever the team typed (status, notes, next steps, and a kind it chose) is never overwritten. The **Import website sign-ups** button re-imports everyone, including people who signed up but have not applied yet.
 
+### Sixteenth script (delivery on the site's own orders)
+
+Run `migrations/016_site_order_delivery.sql` after 012 and 013. Delivery now works on orders placed through the site as well as the team's managed orders. The team adds shipments (to the buyer, or back to the owner) on the order page with the same cost, margin (up to 5%) and booking details. The buyer sees the delivery status, tracking link and only the freight charge. The seller sees the status and tracking but never a charge. Cost, margin and transporter payments stay with the team. Buyer and seller are notified when a shipment is booked, in transit or delivered, using the order number only. The cash position counts transporters owed on both kinds of order.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
