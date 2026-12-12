@@ -108,6 +108,10 @@ Neither side sees the fee or the other's figure. The money columns on orders can
 
 Run `migrations/014_fee_settings.sql` after 013. The team can then open **Fee rates** (`/ops/fees`) to see the buyer and seller fee rates with a live example. Only a platform admin can change them. A rate must be between 0 and 20, every change is logged with the old and new values, and a change applies to quotes sent from then on. Quotes already sent and orders already placed keep their rates.
 
+### Fifteenth script (sign-ups in Buyers & suppliers)
+
+Run `migrations/015_parties_from_signups.sql` after 007 and 011. Every company that signs up on the website now appears in **Buyers & suppliers** (contact, location, GSTIN, verification state, and the categories a seller has listed in), and the record updates when its application is submitted or reviewed. Whatever the team typed (status, notes, next steps, and a kind it chose) is never overwritten. The **Import website sign-ups** button re-imports everyone, including people who signed up but have not applied yet.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
