@@ -76,7 +76,8 @@ $$;
 
 -- 3. What each person sees ------------------------------------------------------------------------
 
-create or replace view public.my_orders with (security_invoker = false) as
+drop view if exists public.my_orders;
+create view public.my_orders with (security_invoker = false) as
   select o.id, o.order_no, o.status,
          case when o.seller_id = auth.uid() and o.buyer_id <> auth.uid() then o.supplier_payout
               else o.buyer_price end as amount,
@@ -196,5 +197,9 @@ begin
   );
 end;
 $$;
+
+-- dropping a view removes its permissions, so set them again
+revoke all on public.my_orders from public, anon, authenticated;
+grant select on public.my_orders to authenticated;
 
 notify pgrst, 'reload schema';
