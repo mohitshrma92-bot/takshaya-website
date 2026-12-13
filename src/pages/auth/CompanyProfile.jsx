@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import OnboardingLayout from "../../layouts/OnboardingLayout";
 import AuthInput from "../../components/auth/AuthInput";
@@ -161,11 +161,11 @@ export default function CompanyProfile() {
           }
         >
 
-          <img
+          <Link to="/" aria-label="Back to the Takshaya home page" className="auth-logo-link"><img
             src={logo}
             alt="Takshaya"
             className="auth-logo-image"
-          />
+          /></Link>
 
           <h2>
             Company Profile

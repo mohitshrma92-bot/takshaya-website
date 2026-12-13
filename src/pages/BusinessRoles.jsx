@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import OnboardingLayout from "../layouts/OnboardingLayout";
 import AuthButton from "../components/auth/AuthButton";
@@ -129,11 +129,11 @@ export default function BusinessRoles() {
           }}
         >
 
-          <img
+          <Link to="/" aria-label="Back to the Takshaya home page" className="auth-logo-link"><img
             src={logo}
             alt="Takshaya"
             className="auth-logo-image"
-          />
+          /></Link>
 
           <h2>
             Select Your Business Roles

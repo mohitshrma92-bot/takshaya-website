@@ -142,7 +142,9 @@ export default function Signup() {
     <AuthLayout
       left={
         <form onSubmit={handleSignup} noValidate>
-          <img src={logo} alt="Takshaya" className="auth-logo-image" />
+          <Link to="/" aria-label="Back to the Takshaya home page" className="auth-logo-link"><img src={logo} alt="Takshaya" className="auth-logo-image" /></Link>
+
+          <Link to="/" className="auth-home-link">← Back to home</Link>
 
           <h2>Create Company Account</h2>
           <p>Join India's Verified Manufacturing Tooling Exchange.</p>
