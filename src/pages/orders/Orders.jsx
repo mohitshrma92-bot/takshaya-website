@@ -70,7 +70,7 @@ export default function Orders() {
                 {o.order_no} · {o.tool_code} · {rupees(o.amount)} · {formatDate(o.created_at)}
               </div>
               <div className="tl-meta">
-                {o.buyer_name} ⇄ {o.seller_name}
+                {o.buyer_name ?? "Takshaya"} ⇄ {o.seller_name ?? "Takshaya"}
               </div>
             </Link>
           ))}

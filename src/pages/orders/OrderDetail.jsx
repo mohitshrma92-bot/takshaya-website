@@ -259,8 +259,8 @@ export default function OrderDetail() {
           </p>
         )}
         <div className="rv-grid">
-          <div className="rv-field"><span>Buyer</span><strong>{order.buyer_name}</strong></div>
-          <div className="rv-field"><span>Tool owner</span><strong>{order.seller_name}</strong></div>
+          <div className="rv-field"><span>Buyer</span><strong>{order.buyer_name ?? "Takshaya"}</strong></div>
+          <div className="rv-field"><span>Tool owner</span><strong>{order.seller_name ?? "Takshaya"}</strong></div>
           {order.starts_on && <div className="rv-field"><span>Started</span><strong>{formatDate(order.starts_on)}</strong></div>}
           {order.ends_on && <div className="rv-field"><span>Completed</span><strong>{formatDate(order.ends_on)}</strong></div>}
         </div>
