@@ -120,6 +120,12 @@ Run `migrations/016_site_order_delivery.sql` after 012 and 013. Delivery now wor
 
 Run `017_subcategories.sql` after 009 and 010 (safe to run twice). It adds the list of 45 sub-categories under the seven categories, an optional `subcategory` on listings and requests, and the matching columns on the marketplace and seller-inbox views. The database rejects a sub-category that belongs to a different category. Changing the sub-category of a live listing sends it back for review, like a category change. There is no leasing or rental wording in the list.
 
+## Eighteenth script — buyer and seller stay anonymous
+
+Run `018_anonymous_parties.sql` after 013, 016 and 017 (safe to run twice). A buyer can no longer see the seller's company name, id or city, and a seller can no longer see the buyer's. Orders show "Takshaya" for the other side. The seller sees the pickup address and the buyer sees the delivery address, never the other's. The team sees everything. The marketplace and quotes show the state only.
+
+Things the database cannot stop: a company name typed into a listing title, description or photo (for example a nameplate), and a name written inside an uploaded drawing. The team should check these when reviewing listings.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
