@@ -149,7 +149,8 @@ $$;
 -- 5. What each person sees ---------------------------------------------------------------------------------
 
 -- Buyers: the quote price plus the buyer fee (shown as the price).
-create or replace view public.quotes_received with (security_invoker = false) as
+drop view if exists public.quotes_received;
+create view public.quotes_received with (security_invoker = false) as
   select q.id, q.rfq_id,
          round(q.amount * (1 + q.buyer_fee_pct / 100), 2)::numeric(14,2) as amount,
          q.terms, q.valid_until, q.status, q.created_at,
@@ -162,7 +163,8 @@ create or replace view public.quotes_received with (security_invoker = false) as
   where r.buyer_id = auth.uid();
 
 -- Orders: the buyer sees the buyer price, the seller sees what they will be settled, the team sees all.
-create or replace view public.my_orders with (security_invoker = false) as
+drop view if exists public.my_orders;
+create view public.my_orders with (security_invoker = false) as
   select o.id, o.order_no, o.status,
          case when o.seller_id = auth.uid() and o.buyer_id <> auth.uid() then o.supplier_payout
               else o.buyer_price end as amount,
@@ -211,5 +213,9 @@ create view public.my_payments with (security_invoker = false) as
 revoke all on public.my_payments from public, anon;
 grant select on public.my_payments to authenticated;
 revoke select on public.payments from authenticated;
+
+-- dropping a view removes its permissions, so set them again
+revoke all on public.my_orders, public.quotes_received from public, anon, authenticated;
+grant select on public.my_orders, public.quotes_received to authenticated;
 
 notify pgrst, 'reload schema';

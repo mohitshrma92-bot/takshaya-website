@@ -40,7 +40,8 @@ create trigger tools_zz_category_guard
   for each row execute function public.tools_category_guard();
 
 -- Buyers browse this view; the new column goes on the end so existing grants stay.
-create or replace view public.marketplace_tools with (security_invoker = false) as
+drop view if exists public.marketplace_tools;
+create view public.marketplace_tools with (security_invoker = false) as
   select t.id, t.tool_code, t.tool_type, t.title, t.description, t.industry,
          t.specs, t.city, t.state, t.condition_grade, t.total_shots, t.photos,
          t.created_at, t.category
@@ -49,5 +50,9 @@ create or replace view public.marketplace_tools with (security_invoker = false) 
     on oa.user_id = t.owner_id and oa.status = 'APPROVED'
   where t.status = 'AVAILABLE'
     and public.is_approved();
+
+-- dropping a view removes its permissions, so set them again
+revoke all on public.marketplace_tools from public, anon, authenticated;
+grant select on public.marketplace_tools to authenticated;
 
 notify pgrst, 'reload schema';

@@ -16,7 +16,8 @@ alter table public.rfqs add constraint rfqs_category_check check (category in (
 create index if not exists rfqs_category_idx on public.rfqs (category);
 
 -- What sellers see (category added on the end so grants stay).
-create or replace view public.rfq_inbox with (security_invoker = false) as
+drop view if exists public.rfq_inbox;
+create view public.rfq_inbox with (security_invoker = false) as
   select r.id, r.rfq_no, r.title, r.requirement, r.industry, r.tool_type,
          r.quantity, r.annual_volume, r.preferred_state, r.needed_by,
          r.drawing_path, r.target_tool_id, r.status, r.created_at,
@@ -134,5 +135,9 @@ exception when others then
   return new;
 end;
 $$;
+
+-- dropping a view removes its permissions, so set them again
+revoke all on public.rfq_inbox from public, anon, authenticated;
+grant select on public.rfq_inbox to authenticated;
 
 notify pgrst, 'reload schema';

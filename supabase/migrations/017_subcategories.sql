@@ -99,7 +99,8 @@ end;
 $$;
 
 -- Buyers browse this view; the new column goes on the end so existing grants stay.
-create or replace view public.marketplace_tools with (security_invoker = false) as
+drop view if exists public.marketplace_tools;
+create view public.marketplace_tools with (security_invoker = false) as
   select t.id, t.tool_code, t.tool_type, t.title, t.description, t.industry,
          t.specs, t.city, t.state, t.condition_grade, t.total_shots, t.photos,
          t.created_at, t.category, t.subcategory
@@ -110,7 +111,8 @@ create or replace view public.marketplace_tools with (security_invoker = false) 
     and public.is_approved();
 
 -- What sellers see.
-create or replace view public.rfq_inbox with (security_invoker = false) as
+drop view if exists public.rfq_inbox;
+create view public.rfq_inbox with (security_invoker = false) as
   select r.id, r.rfq_no, r.title, r.requirement, r.industry, r.tool_type,
          r.quantity, r.annual_volume, r.preferred_state, r.needed_by,
          r.drawing_path, r.target_tool_id, r.status, r.created_at,
@@ -126,5 +128,9 @@ create or replace view public.rfq_inbox with (security_invoker = false) as
     and (r.target_tool_id is null
          or exists (select 1 from public.tools t
                     where t.id = r.target_tool_id and t.owner_id = auth.uid()));
+
+-- dropping a view removes its permissions, so set them again
+revoke all on public.marketplace_tools, public.rfq_inbox from public, anon, authenticated;
+grant select on public.marketplace_tools, public.rfq_inbox to authenticated;
 
 notify pgrst, 'reload schema';
