@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import OnboardingLayout from "../../layouts/OnboardingLayout";
 import AuthButton from "../../components/auth/AuthButton";
 import logo from "../../assets/logo/takshaya-logo.png";
@@ -203,11 +203,11 @@ export default function VerifyEmail() {
       step={1}
       left={
         <>
-          <img
+          <Link to="/" aria-label="Back to the Takshaya home page" className="auth-logo-link"><img
             src={logo}
             alt="Takshaya"
             className="auth-logo-image"
-          />
+          /></Link>
 
           <h2>Check Your Email</h2>
 

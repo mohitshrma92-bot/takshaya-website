@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import AuthLayout from "../../components/auth/AuthLayout";
 import AuthButton from "../../components/auth/AuthButton";
 
@@ -17,6 +17,8 @@ export default function VerificationSubmitted() {
           <div className="submission-label">
             VERIFICATION SUBMITTED
           </div>
+
+          <Link to="/" className="auth-home-link">← Back to home</Link>
 
           <h2>
             Your business is

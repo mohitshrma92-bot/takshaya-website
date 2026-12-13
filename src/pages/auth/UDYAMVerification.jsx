@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import OnboardingLayout from "../../layouts/OnboardingLayout";
 import AuthButton from "../../components/auth/AuthButton";
@@ -333,6 +333,8 @@ export default function UDYAMVerification() {
             <span className="onboarding-eyebrow">
               UDYAM VERIFICATION
             </span>
+
+            <Link to="/" className="auth-home-link">← Back to home</Link>
 
             <h2>
               UDYAM Verification

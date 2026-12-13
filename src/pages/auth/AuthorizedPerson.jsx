@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import OnboardingLayout from "../../layouts/OnboardingLayout";
 import AuthInput from "../../components/auth/AuthInput";
@@ -275,6 +275,8 @@ export default function AuthorizedPerson() {
 
       left={
         <>
+          <Link to="/" className="auth-home-link">← Back to home</Link>
+
           <h2>
             Tell us who represents your business
           </h2>

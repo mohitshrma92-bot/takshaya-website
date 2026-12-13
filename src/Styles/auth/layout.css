@@ -129,3 +129,6 @@
   object-fit: contain;
   margin-bottom: 40px;
 }
+.auth-logo-link { display: inline-block; line-height: 0; }
+.auth-home-link { display: inline-block; margin-bottom: 10px; font-size: 14px; color: inherit; opacity: 0.75; text-decoration: none; }
+.auth-home-link:hover { opacity: 1; text-decoration: underline; }

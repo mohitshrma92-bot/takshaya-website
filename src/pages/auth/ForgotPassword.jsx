@@ -9,11 +9,11 @@ export default function ForgotPassword() {
     <AuthLayout
       left={
         <>
-          <img
+          <Link to="/" aria-label="Back to the Takshaya home page" className="auth-logo-link"><img
             src={logo}
             alt="Takshaya"
             className="auth-logo-image"
-          />
+          /></Link>
 
           <h2>Forgot Password?</h2>
 
