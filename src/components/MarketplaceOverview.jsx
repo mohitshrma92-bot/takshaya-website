@@ -5,13 +5,13 @@ import {
 } from "lucide-react";
 
 const categories = [
-  { icon: Boxes, title: "Moulds & Dies", detail: "Find and offer injection moulds, press tools and dies through verified owners.", tag: "Core category" },
-  { icon: Cog, title: "Industrial Spares", detail: "Source bearings, motors, sensors, hydraulics and machine components." },
-  { icon: Wrench, title: "Mould Components", detail: "Find ejector pins, guide pillars, bushes, inserts and standard parts." },
-  { icon: Factory, title: "Manufacturing Services", detail: "Connect with CNC, VMC, EDM, fabrication and job-work partners." },
-  { icon: PackageSearch, title: "Raw Materials", detail: "Request quotations for polymers, tool steel, metals and more." },
-  { icon: Gauge, title: "Machinery & Equipment", detail: "Source new and pre-owned machinery and production equipment." },
-  { icon: FlaskConical, title: "Inspection & Testing", detail: "Coordinate quality checks, tooling inspection and measurement." },
+  { icon: Boxes, title: "Moulds & Dies", detail: "Injection, blow, compression and die-casting moulds, press tools and stamping dies, including used and refurbished.", tag: "Core category" },
+  { icon: Wrench, title: "Mould Components & Accessories", detail: "Ejector pins, guide pillars, bushes, hot runners, mould bases, inserts and standard parts." },
+  { icon: Cog, title: "Industrial Spares & Consumables", detail: "Bearings, motors, hydraulics, electricals, cutting tools, fasteners and other consumables." },
+  { icon: Factory, title: "Manufacturing Services & Job Work", detail: "CNC and VMC machining, EDM, tool room, fabrication, moulding job work and surface treatment." },
+  { icon: PackageSearch, title: "Industrial Raw Materials", detail: "Tool and alloy steels, stainless and aluminium, engineering plastics, resins and rubber." },
+  { icon: Gauge, title: "Machinery & Equipment", detail: "CNC and injection moulding machines, presses, EDM, compressors and auxiliary equipment, new and pre-owned." },
+  { icon: FlaskConical, title: "Inspection, Testing & Quality Services", detail: "CMM and tool inspection, material testing, calibration, audits and third-party inspection." },
 ];
 
 const steps = [

@@ -116,6 +116,10 @@ Run `migrations/015_parties_from_signups.sql` after 007 and 011. Every company t
 
 Run `migrations/016_site_order_delivery.sql` after 012 and 013. Delivery now works on orders placed through the site as well as the team's managed orders. The team adds shipments (to the buyer, or back to the owner) on the order page with the same cost, margin (up to 5%) and booking details. The buyer sees the delivery status, tracking link and only the freight charge. The seller sees the status and tracking but never a charge. Cost, margin and transporter payments stay with the team. Buyer and seller are notified when a shipment is booked, in transit or delivered, using the order number only. The cash position counts transporters owed on both kinds of order.
 
+## Seventeenth script — sub-categories
+
+Run `017_subcategories.sql` after 009 and 010 (safe to run twice). It adds the list of 45 sub-categories under the seven categories, an optional `subcategory` on listings and requests, and the matching columns on the marketplace and seller-inbox views. The database rejects a sub-category that belongs to a different category. Changing the sub-category of a live listing sends it back for review, like a category change. There is no leasing or rental wording in the list.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:

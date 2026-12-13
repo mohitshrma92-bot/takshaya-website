@@ -1,4 +1,4 @@
-import { CATEGORIES, isTooling } from "../../lib/categories";
+import { CATEGORIES, isTooling, subcategoriesOf } from "../../lib/categories";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -26,6 +26,7 @@ const HAND_EDIT = ["DRAFT", "REJECTED"];
 
 const EMPTY = {
   category: "moulds_dies",
+  subcategory: "",
   tool_type: "injection_mould",
   title: "",
   description: "",
@@ -75,6 +76,7 @@ export default function ToolForm() {
       setStatus(data.status);
       setForm({
         category: data.category ?? "moulds_dies",
+        subcategory: data.subcategory ?? "",
         tool_type: data.tool_type,
         title: data.title ?? "",
         description: data.description ?? "",
@@ -194,6 +196,7 @@ export default function ToolForm() {
 
     const payload = {
       category: form.category,
+      subcategory: form.subcategory || null,
       tool_type: isTooling(form.category) ? form.tool_type : "other",
       title: form.title.trim(),
       description: form.description.trim() || null,
@@ -264,12 +267,20 @@ export default function ToolForm() {
 
             <label>
               Category
-              <select value={form.category} onChange={set("category")}>
+              <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, subcategory: "" }))}>
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
               <span className="tl-hint">{CATEGORIES.find((c) => c.value === form.category)?.blurb}</span>
+            </label>
+
+            <label>
+              Sub-category
+              <select value={form.subcategory} onChange={set("subcategory")}>
+                <option value="">Select (optional)</option>
+                {subcategoriesOf(form.category).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
             </label>
 
             {form.category === "moulds_dies" && (
