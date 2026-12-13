@@ -1,4 +1,4 @@
-import { CATEGORIES } from "../../lib/categories";
+import { CATEGORIES, subcategoriesOf } from "../../lib/categories";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
@@ -25,6 +25,7 @@ export default function RFQCreate() {
     title: "",
     requirement: "",
     category: "moulds_dies",
+    subcategory: "",
     tool_type: "",
     industry: "",
     quantity: "",
@@ -41,14 +42,14 @@ export default function RFQCreate() {
     let active = true;
     supabase
       .from("marketplace_tools")
-      .select("id, title, tool_code, category, tool_type")
+      .select("id, title, tool_code, category, subcategory, tool_type")
       .eq("id", toolId)
       .maybeSingle()
       .then(({ data }) => {
         if (!active) return;
         setTarget(data ?? null);
         if (data) {
-          setForm((f) => ({ ...f, title: f.title || `Enquiry: ${data.title}`, category: data.category, tool_type: data.tool_type }));
+          setForm((f) => ({ ...f, title: f.title || `Enquiry: ${data.title}`, category: data.category, subcategory: data.subcategory ?? "", tool_type: data.tool_type }));
         }
       });
     return () => {
@@ -80,6 +81,7 @@ export default function RFQCreate() {
         title: form.title.trim(),
         requirement: form.requirement.trim(),
         category: form.category,
+        subcategory: form.subcategory || null,
         tool_type: form.category === "moulds_dies" ? form.tool_type || null : null,
         industry: form.industry.trim() || null,
         quantity: form.quantity.trim() || null,
@@ -129,10 +131,19 @@ export default function RFQCreate() {
             {!target && (
               <label>
                 Category
-                <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, tool_type: "" }))}>
+                <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, subcategory: "", tool_type: "" }))}>
                   {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
                 <span className="tl-hint">{CATEGORIES.find((c) => c.value === form.category)?.blurb}</span>
+              </label>
+            )}
+            {!target && (
+              <label>
+                Sub-category
+                <select value={form.subcategory} onChange={(e) => setForm((f) => ({ ...f, subcategory: e.target.value }))}>
+                  <option value="">Select (optional)</option>
+                  {subcategoriesOf(form.category).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                </select>
               </label>
             )}
             {!target && form.category === "moulds_dies" && (

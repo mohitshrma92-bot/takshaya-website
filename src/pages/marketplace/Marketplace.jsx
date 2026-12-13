@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { getPhotoUrls } from "../../lib/toolFiles";
-import { CATEGORIES, categoryLabel, isTooling } from "../../lib/categories";
+import { CATEGORIES, categoryLabel, isTooling, subcategoriesOf, subcategoryLabel } from "../../lib/categories";
 import { INDIAN_STATES, TOOL_TYPES, toolTypeLabel } from "../../lib/toolInfo";
 import "../../Styles/listings.css";
 
@@ -23,8 +23,10 @@ export default function Marketplace() {
   const category = CATEGORIES.some((c) => c.value === params.get("category")) ? params.get("category") : "";
   const setCategory = (value) => {
     setType("");
+    setSub("");
     setParams(value ? { category: value } : {}, { replace: true });
   };
+  const [sub, setSub] = useState("");
   const [type, setType] = useState("");
   const [state, setState] = useState("");
 
@@ -33,7 +35,7 @@ export default function Marketplace() {
     (async () => {
       const { data, error: err } = await supabase
         .from("marketplace_tools")
-        .select("id, tool_code, category, tool_type, title, industry, city, state, condition_grade, total_shots, photos")
+        .select("id, tool_code, category, subcategory, tool_type, title, industry, city, state, condition_grade, total_shots, photos")
         .order("created_at", { ascending: false });
 
       if (!active) return;
@@ -60,11 +62,12 @@ export default function Marketplace() {
     return tools.filter(
       (t) =>
         (!category || t.category === category) &&
+        (!sub || t.subcategory === sub) &&
         (!type || t.tool_type === type) &&
         (!state || t.state === state) &&
         (!q || `${t.title} ${t.industry ?? ""} ${t.tool_code}`.toLowerCase().includes(q))
     );
-  }, [tools, search, category, type, state]);
+  }, [tools, search, category, sub, type, state]);
 
   const counts = useMemo(() => {
     const c = {};
@@ -102,6 +105,12 @@ export default function Marketplace() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search tools"
           />
+          {category && (
+            <select value={sub} onChange={(e) => setSub(e.target.value)} aria-label="Sub-category">
+              <option value="">All sub-categories</option>
+              {subcategoriesOf(category).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+            </select>
+          )}
           {(!category || category === "moulds_dies") && (
             <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Tool type">
               <option value="">All types</option>
@@ -136,7 +145,7 @@ export default function Marketplace() {
                 <div className="tl-tile-body">
                   <h3>{t.title}</h3>
                   <div className="tl-meta">
-                    {categoryLabel(t.category)}{t.category === "moulds_dies" ? ` · ${toolTypeLabel(t.tool_type)}` : ""}
+                    {t.subcategory ? subcategoryLabel(t.category, t.subcategory) : categoryLabel(t.category)}{t.category === "moulds_dies" ? ` · ${toolTypeLabel(t.tool_type)}` : ""}
                     {t.state ? ` · ${t.city ? t.city + ", " : ""}${t.state}` : ""}
                   </div>
                   <div className="tl-meta">

@@ -5,7 +5,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import { supabase } from "../../lib/supabaseClient";
 import { getPhotoUrls } from "../../lib/toolFiles";
 import { SPEC_FIELDS, toolTypeLabel } from "../../lib/toolInfo";
-import { categoryLabel, isTooling } from "../../lib/categories";
+import { categoryLabel, isTooling, subcategoryLabel } from "../../lib/categories";
 import FormattedText from "../../components/FormattedText";
 import "../../Styles/listings.css";
 
@@ -81,7 +81,7 @@ export default function ToolDetails() {
               <aside className="td-summary">
                 <h1>{tool.title}</h1>
                 <p className="tl-meta">
-                  {tool.tool_code} · {categoryLabel(tool.category)}{tool.category === "moulds_dies" ? ` · ${toolTypeLabel(tool.tool_type)}` : ""}
+                  {tool.tool_code} · {categoryLabel(tool.category)}{tool.subcategory ? ` · ${subcategoryLabel(tool.category, tool.subcategory)}` : ""}{tool.category === "moulds_dies" ? ` · ${toolTypeLabel(tool.tool_type)}` : ""}
                   {tool.state ? ` · ${tool.city ? tool.city + ", " : ""}${tool.state}` : ""}
                 </p>
 

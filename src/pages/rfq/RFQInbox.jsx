@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
-import { CATEGORIES, categoryLabel } from "../../lib/categories";
+import { CATEGORIES, categoryLabel, subcategoryLabel } from "../../lib/categories";
 import { openRfqFile } from "../../lib/rfqFiles";
 import { toolTypeLabel } from "../../lib/toolInfo";
 import { QUOTE_STATUS_LABELS, formatDate } from "../../lib/rfqInfo";
@@ -136,7 +136,7 @@ export default function RFQInbox() {
                 <h3>{rfq.title}</h3>
                 <div className="tl-meta">
                   {rfq.rfq_no} · {formatDate(rfq.created_at)}
-                  {` · ${categoryLabel(rfq.category)}`}{rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
+                  {` · ${categoryLabel(rfq.category)}`}{rfq.subcategory ? ` · ${subcategoryLabel(rfq.category, rfq.subcategory)}` : ""}{rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
                   {rfq.industry ? ` · ${rfq.industry}` : ""}
                   {rfq.preferred_state ? ` · prefers ${rfq.preferred_state}` : ""}
                 </div>
