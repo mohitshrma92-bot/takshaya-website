@@ -437,9 +437,9 @@ export default function OrderDetail() {
                 {fin && p.status === "received" && (
                   <div className="tl-actions">
                     <button type="button" className="tl-btn secondary" disabled={busy}
-                      onClick={() => window.confirm("Release this payment to the tool owner?") &&
-                        act(supabase.rpc("release_payment", { p_payment_id: p.id }), "Payment released.")}>
-                      Mark as released
+                      onClick={() => window.confirm("Mark this payment as settled to the seller?") &&
+                        act(supabase.rpc("release_payment", { p_payment_id: p.id }), "Payment marked as settled.")}>
+                      Mark as settled
                     </button>
                   </div>
                 )}

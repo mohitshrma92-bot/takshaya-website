@@ -20,8 +20,8 @@ export const MILESTONE_LABELS = {
 
 export const PAYMENT_STATUS_LABELS = {
   pending: "Pending",
-  received: "Received by Takshaya",
-  released: "Released",
+  received: "Payment received",
+  released: "Settled to seller",
   refunded: "Refunded",
   failed: "Failed",
 };
