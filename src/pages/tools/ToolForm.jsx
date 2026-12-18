@@ -27,6 +27,8 @@ const HAND_EDIT = ["DRAFT", "REJECTED"];
 const EMPTY = {
   category: "moulds_dies",
   subcategory: "",
+  listing_type: "sale",
+  declared_value: "",
   tool_type: "injection_mould",
   title: "",
   description: "",
@@ -77,6 +79,8 @@ export default function ToolForm() {
       setForm({
         category: data.category ?? "moulds_dies",
         subcategory: data.subcategory ?? "",
+        listing_type: data.listing_type ?? "sale",
+        declared_value: data.declared_value != null ? String(data.declared_value) : "",
         tool_type: data.tool_type,
         title: data.title ?? "",
         description: data.description ?? "",
@@ -168,6 +172,7 @@ export default function ToolForm() {
   function problemsForSubmit() {
     const list = [];
     if (form.title.trim().length < 3) list.push("Enter a title.");
+    if (form.listing_type === "lease" && !(Number(form.declared_value) > 0)) list.push("Enter the declared value of the tool. It is needed to price a lease.");
     if (!form.state) list.push("Choose the state where the tool is kept.");
     if (form.photos.length === 0) list.push("Add at least one photo.");
     if (!form.ownership_proof_path) list.push("Upload an ownership document.");
@@ -197,6 +202,8 @@ export default function ToolForm() {
     const payload = {
       category: form.category,
       subcategory: form.subcategory || null,
+      listing_type: form.listing_type,
+      declared_value: form.declared_value === "" ? null : Number(form.declared_value),
       tool_type: isTooling(form.category) ? form.tool_type : "other",
       title: form.title.trim(),
       description: form.description.trim() || null,
@@ -275,6 +282,24 @@ export default function ToolForm() {
               <span className="tl-hint">{CATEGORIES.find((c) => c.value === form.category)?.blurb}</span>
             </label>
 
+            <label>
+              Listing type
+              <select value={form.listing_type} onChange={set("listing_type")}>
+                <option value="sale">For sale</option>
+                <option value="lease">For lease</option>
+              </select>
+              <span className="tl-hint">
+                {form.listing_type === "lease"
+                  ? "Buyers rent this tool for a period and send it back. Takshaya works out the monthly charge and a refundable deposit from the declared value."
+                  : "A buyer purchases this tool outright. You send a price when you answer a request."}
+              </span>
+            </label>
+            <label>
+              Declared value (₹){form.listing_type === "lease" ? " *" : ""}
+              <input type="number" min="1" value={form.declared_value} onChange={set("declared_value")}
+                placeholder="What the tool is worth today" />
+              <span className="tl-hint">Takshaya checks this when your listing is reviewed. It is not shown to buyers as a number.</span>
+            </label>
             <label>
               Sub-category
               <select value={form.subcategory} onChange={set("subcategory")}>

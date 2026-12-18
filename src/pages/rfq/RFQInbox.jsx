@@ -29,7 +29,7 @@ export default function RFQInbox() {
   const load = useCallback(async () => {
     const [a, b, c] = await Promise.all([
       supabase.from("rfq_inbox").select("*").order("created_at", { ascending: false }),
-      supabase.from("tools").select("id, title, tool_code, category").eq("owner_id", user.id).eq("status", "AVAILABLE"),
+      supabase.from("tools").select("id, title, tool_code, category, listing_type").eq("owner_id", user.id).eq("status", "AVAILABLE"),
       supabase.from("quotes").select("id, rfq_id, amount, status").eq("seller_id", user.id),
     ]);
 
@@ -55,7 +55,7 @@ export default function RFQInbox() {
     setOpenId(rfq.id);
     setForm({
       tool_id: locked || (() => {
-        const fit = myTools.filter((t) => t.category === rfq.category);
+        const fit = myTools.filter((t) => t.category === rfq.category && t.listing_type === rfq.deal_type);
         return fit.length === 1 ? fit[0].id : "";
       })(),
       amount: "",
@@ -66,15 +66,16 @@ export default function RFQInbox() {
   }
 
   async function sendQuote(rfq) {
+    const isLease = rfq.deal_type === "lease";
     const amount = Number(form.amount);
     if (!form.tool_id) return setMessage({ type: "error", text: "Choose which tool you are offering." });
-    if (!(amount > 0)) return setMessage({ type: "error", text: "Enter your price in rupees." });
+    if (!isLease && !(amount > 0)) return setMessage({ type: "error", text: "Enter your price in rupees." });
 
     setBusy(true);
     const { error } = await supabase.rpc("submit_quote", {
       p_rfq_id: rfq.id,
       p_tool_id: form.tool_id,
-      p_amount: amount,
+      p_amount: isLease ? null : amount,
       p_terms: form.terms.trim() || null,
       p_valid_until: form.valid_until || null,
     });
@@ -131,7 +132,8 @@ export default function RFQInbox() {
             return (
               <article className="tl-card" key={rfq.id}>
                 <div>
-                  {rfq.target_tool_id && <span className="tl-chip">Enquiry on your listing</span>}
+                  {rfq.target_tool_id && <span className="tl-chip">Enquiry on your listing</span>}{" "}
+                  <span className="tl-chip">{rfq.deal_type === "lease" ? `Lease request · ${rfq.lease_days} days` : "Purchase request"}</span>
                 </div>
                 <h3>{rfq.title}</h3>
                 <div className="tl-meta">
@@ -178,22 +180,28 @@ export default function RFQInbox() {
                       <select value={form.tool_id} onChange={set("tool_id")} disabled={Boolean(rfq.target_tool_id)}>
                         <option value="">Choose...</option>
                         {myTools
-                          .filter((t) => rfq.target_tool_id || t.category === rfq.category)
+                          .filter((t) => rfq.target_tool_id || (t.category === rfq.category && t.listing_type === rfq.deal_type))
                           .map((t) => (
                             <option key={t.id} value={t.id}>{t.title} ({t.tool_code})</option>
                           ))}
                       </select>
-                      {!rfq.target_tool_id && !myTools.some((t) => t.category === rfq.category) && (
+                      {!rfq.target_tool_id && !myTools.some((t) => t.category === rfq.category && t.listing_type === rfq.deal_type) && (
                         <span className="tl-hint">
-                          You have no live listing in {categoryLabel(rfq.category)}. List one to quote on this.
+                          You have no live {rfq.deal_type === "lease" ? "lease" : "sale"} listing in {categoryLabel(rfq.category)}. List one to quote on this.
                         </span>
                       )}
                     </label>
                     <div className="tl-two">
-                      <label>
-                        Price (₹, excluding GST)
-                        <input type="number" min="1" value={form.amount} onChange={set("amount")} />
-                      </label>
+                      {rfq.deal_type === "lease" ? (
+                        <p className="tl-hint">
+                          The lease charge for {rfq.lease_days} days is worked out by Takshaya from your declared value, so you do not enter a price.
+                        </p>
+                      ) : (
+                        <label>
+                          Price (₹, excluding GST)
+                          <input type="number" min="1" value={form.amount} onChange={set("amount")} />
+                        </label>
+                      )}
                       <label>
                         Valid until
                         <input type="date" value={form.valid_until} onChange={set("valid_until")} />

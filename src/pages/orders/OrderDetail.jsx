@@ -12,7 +12,8 @@ import {
 import {
   INSPECTION_CHECKS,
   MILESTONE_LABELS,
-  ORDER_STATUS_LABELS,
+  orderStatusLabel,
+  DEAL_LABELS,
   PAYMENT_STATUS_LABELS,
   gradeLabel,
 } from "../../lib/orderInfo";
@@ -106,8 +107,12 @@ function PaymentForm({ order, busy, onSubmit }) {
       <p className="tl-hint">This records what happened. It does not move money.</p>
       <div className="tl-two">
         <label>Milestone
-          <select value={f.milestone} onChange={set("milestone")}>
-            {Object.entries(MILESTONE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          <select value={f.milestone} onChange={(e) => {
+            const m = e.target.value;
+            setF((s) => ({ ...s, milestone: m, amount: m === "security_deposit" ? String(order.deposit_amount ?? 0) : String(order.amount) }));
+          }}>
+            {/* the deposit only applies to leases */}
+            {Object.entries(MILESTONE_LABELS).filter(([k]) => k !== "security_deposit" || order.deal_type === "lease").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
         <label>Amount (₹)<input type="number" min="0" value={f.amount} onChange={set("amount")} /></label>
@@ -215,14 +220,19 @@ export default function OrderDetail() {
   const hand = inspections.find((x) => x.stage === "handover");
   const ret = inspections.find((x) => x.stage === "return");
   const s = order.status;
+  const isLease = order.deal_type === "lease";
 
   const waiting = {
-    PLACED: isBuyer ? "Waiting for the owner to confirm." : "",
-    CONFIRMED: isBuyer ? "Waiting for the owner to hand over the tool and start the project." : "",
-    COMPLETED: isSeller ? "Waiting for the buyer to send the tool back." : "",
+    PLACED: isBuyer ? "Waiting for the seller to confirm." : "",
+    CONFIRMED: isLease
+      ? (isBuyer ? "Waiting for the owner to hand over the tool and start the lease." : "")
+      : (isBuyer ? "Your order is confirmed. Confirm here once the tool has been delivered." : "Waiting for the buyer to confirm delivery."),
+    COMPLETED: isLease
+      ? (isSeller ? "Waiting for the buyer to send the tool back." : "")
+      : "Takshaya will close the order after settlement.",
     RETURN_PENDING: isBuyer ? "Waiting for the owner to inspect the returned tool." : "",
     DISPUTED: "Takshaya is reviewing the return condition.",
-    INSPECTED: "Takshaya will close the order after settlement.",
+    INSPECTED: "Takshaya will close the order after settlement and the deposit refund.",
   }[s];
 
   async function logUsage() {
@@ -247,12 +257,19 @@ export default function OrderDetail() {
       <div className="tl-page">
         <p><Link to="/orders">← Orders</Link></p>
         <div>
-          <span className={`tl-chip ${s}`}>{ORDER_STATUS_LABELS[s]}</span>
+          <span className={`tl-chip ${s}`}>{orderStatusLabel(s, order.deal_type)}</span>{" "}
+          <span className="tl-chip">{DEAL_LABELS[order.deal_type]}</span>
         </div>
         <h1>{order.tool_title}</h1>
         <p className="tl-meta">
           {order.order_no} · {order.tool_code} · {order.i_am_seller && !order.i_am_buyer ? "You will be settled " : ""}{rupees(order.amount)} · placed {formatDate(order.created_at)}
         </p>
+        {isLease && (
+          <p className="tl-meta">
+            Lease period {order.lease_days} days (charged pro rata by the day)
+            {Number(order.deposit_amount) > 0 ? ` · Refundable security deposit ${rupees(order.deposit_amount)}, returned after the return inspection` : ""}
+          </p>
+        )}
         {order.base_amount != null && (
           <p className="tl-meta">
             Team view: seller quote {rupees(order.base_amount)} · buyer price {rupees(order.buyer_price)} ({order.buyer_fee_pct}%) · seller payout {rupees(order.supplier_payout)} ({order.supplier_fee_pct}%) · Takshaya keeps {rupees(order.buyer_price - order.supplier_payout)}
@@ -276,16 +293,33 @@ export default function OrderDetail() {
             </div>
           )}
 
-          {s === "CONFIRMED" && can(false, true) && !hand && (
+          {!isLease && s === "CONFIRMED" && can(true, false) && (
+            <div className="tl-actions">
+              <button type="button" className="tl-btn" disabled={busy}
+                onClick={() => advance("COMPLETED", "Delivery confirmed.", "Confirm that you have received the tool?")}>
+                Confirm delivery received
+              </button>
+            </div>
+          )}
+          {!isLease && s === "COMPLETED" && ops && (
+            <div className="tl-actions">
+              <button type="button" className="tl-btn" disabled={busy}
+                onClick={() => advance("CLOSED", "Order closed.", "Close this order? Make sure payments are settled.")}>
+                Close order
+              </button>
+            </div>
+          )}
+
+          {isLease && s === "CONFIRMED" && can(false, true) && !hand && (
             <InspectionForm stage="handover" busy={busy} onSubmit={(v) => saveInspection("handover", v)} />
           )}
-          {s === "CONFIRMED" && can(false, true) && hand && (
+          {isLease && s === "CONFIRMED" && can(false, true) && hand && (
             <div className="tl-actions">
               <button type="button" className="tl-btn" disabled={busy} onClick={() => advance("IN_PROJECT", "Project started.")}>Hand over and start project</button>
             </div>
           )}
 
-          {s === "IN_PROJECT" && (
+          {isLease && s === "IN_PROJECT" && (
             <>
               <div className="tl-form">
                 <h4>Log tool usage</h4>
@@ -307,16 +341,16 @@ export default function OrderDetail() {
             </>
           )}
 
-          {s === "COMPLETED" && can(true, false) && (
+          {isLease && s === "COMPLETED" && can(true, false) && (
             <div className="tl-actions">
               <button type="button" className="tl-btn" disabled={busy} onClick={() => advance("RETURN_PENDING", "Marked as sent back.")}>Tool sent back to owner</button>
             </div>
           )}
 
-          {s === "RETURN_PENDING" && can(false, true) && !ret && (
+          {isLease && s === "RETURN_PENDING" && can(false, true) && !ret && (
             <InspectionForm stage="return" busy={busy} onSubmit={(v) => saveInspection("return", v)} />
           )}
-          {s === "RETURN_PENDING" && can(false, true) && ret && (
+          {isLease && s === "RETURN_PENDING" && can(false, true) && ret && (
             <div className="tl-actions">
               <button type="button" className="tl-btn" disabled={busy} onClick={() => advance("INSPECTED", "Inspection complete.")}>Complete inspection</button>
             </div>
@@ -351,10 +385,10 @@ export default function OrderDetail() {
 
         </div>
 
-        <h2>Inspections</h2>
-        {inspections.length === 0 && <p className="tl-meta">None recorded yet.</p>}
+        {isLease && <h2>Inspections</h2>}
+        {isLease && inspections.length === 0 && <p className="tl-meta">None recorded yet.</p>}
         <div className="tl-list">
-          {["handover", "return"].map((stage) => {
+          {isLease && ["handover", "return"].map((stage) => {
             const x = inspections.find((i) => i.stage === stage);
             if (!x) return null;
             return (
@@ -377,8 +411,8 @@ export default function OrderDetail() {
           })}
         </div>
 
-        <h2>Usage</h2>
-        {usage.length === 0 ? <p className="tl-meta">No usage logged yet.</p> : (
+        {isLease && <h2>Usage</h2>}
+        {isLease && (usage.length === 0 ? <p className="tl-meta">No usage logged yet.</p> : (
           <div className="tl-list">
             {usage.map((u) => (
               <div className="tl-subcard" key={u.id}>
@@ -387,7 +421,7 @@ export default function OrderDetail() {
               </div>
             ))}
           </div>
-        )}
+        ))}
 
         {(isBuyer || isSeller) && (
           <>
@@ -434,7 +468,7 @@ export default function OrderDetail() {
                   {PAYMENT_STATUS_LABELS[p.status]}
                   {p.provider ? ` · ${p.provider}` : ""}{p.provider_ref ? ` · ${p.provider_ref}` : ""} · {stamp(p.at)}
                 </div>
-                {fin && p.status === "received" && (
+                {fin && p.status === "received" && p.milestone !== "security_deposit" && (
                   <div className="tl-actions">
                     <button type="button" className="tl-btn secondary" disabled={busy}
                       onClick={() => window.confirm("Mark this payment as settled to the seller?") &&
@@ -453,7 +487,7 @@ export default function OrderDetail() {
         <ul className="tl-timeline">
           {events.map((ev) => (
             <li key={ev.id}>
-              <strong>{ORDER_STATUS_LABELS[ev.to_status]}</strong> <span className="tl-meta">{stamp(ev.at)}</span>
+              <strong>{orderStatusLabel(ev.to_status, order.deal_type)}</strong> <span className="tl-meta">{stamp(ev.at)}</span>
               {ev.note && <div className="tl-meta">{ev.note}</div>}
             </li>
           ))}

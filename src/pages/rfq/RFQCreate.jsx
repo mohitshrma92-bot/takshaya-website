@@ -26,6 +26,8 @@ export default function RFQCreate() {
     requirement: "",
     category: "moulds_dies",
     subcategory: "",
+    deal_type: "sale",
+    lease_days: "",
     tool_type: "",
     industry: "",
     quantity: "",
@@ -42,14 +44,14 @@ export default function RFQCreate() {
     let active = true;
     supabase
       .from("marketplace_tools")
-      .select("id, title, tool_code, category, subcategory, tool_type")
+      .select("id, title, tool_code, category, subcategory, tool_type, listing_type")
       .eq("id", toolId)
       .maybeSingle()
       .then(({ data }) => {
         if (!active) return;
         setTarget(data ?? null);
         if (data) {
-          setForm((f) => ({ ...f, title: f.title || `Enquiry: ${data.title}`, category: data.category, subcategory: data.subcategory ?? "", tool_type: data.tool_type }));
+          setForm((f) => ({ ...f, title: f.title || `Enquiry: ${data.title}`, category: data.category, subcategory: data.subcategory ?? "", tool_type: data.tool_type, deal_type: data.listing_type ?? "sale" }));
         }
       });
     return () => {
@@ -67,6 +69,9 @@ export default function RFQCreate() {
     if (form.requirement.trim().length < 10)
       return setMessage("Describe what you need in at least 10 characters.");
     if (toolId && !target) return setMessage("That listing is no longer available.");
+    const days = parseInt(form.lease_days, 10);
+    if (form.deal_type === "lease" && !(days >= 1 && days <= 365))
+      return setMessage("Enter how many days you need the tool for (1 to 365).");
 
     const problem = validateRfqFile(file);
     if (problem) return setMessage(problem);
@@ -82,6 +87,8 @@ export default function RFQCreate() {
         requirement: form.requirement.trim(),
         category: form.category,
         subcategory: form.subcategory || null,
+        deal_type: form.deal_type,
+        lease_days: form.deal_type === "lease" ? days : null,
         tool_type: form.category === "moulds_dies" ? form.tool_type || null : null,
         industry: form.industry.trim() || null,
         quantity: form.quantity.trim() || null,
@@ -128,6 +135,22 @@ export default function RFQCreate() {
               <textarea rows={5} value={form.requirement} onChange={set("requirement")} maxLength={4000}
                 placeholder="Part, material, size, machine you will run it on, how long you need it." />
             </label>
+            {!target && (
+              <label>
+                I want to
+                <select value={form.deal_type} onChange={(e) => setForm((f) => ({ ...f, deal_type: e.target.value }))}>
+                  <option value="sale">Buy it</option>
+                  <option value="lease">Lease it for a period</option>
+                </select>
+              </label>
+            )}
+            {form.deal_type === "lease" && (
+              <label>
+                Lease period (days)
+                <input type="number" min="1" max="365" value={form.lease_days} onChange={set("lease_days")} placeholder="e.g. 20" />
+                <span className="tl-hint">The charge is worked out by the day. A refundable security deposit is taken for the lease and returned after the tool comes back and is inspected.</span>
+              </label>
+            )}
             {!target && (
               <label>
                 Category

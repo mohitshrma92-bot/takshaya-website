@@ -126,6 +126,16 @@ Run `018_anonymous_parties.sql` after 013, 016 and 017 (safe to run twice). A bu
 
 Things the database cannot stop: a company name typed into a listing title, description or photo (for example a nameplate), and a name written inside an uploaded drawing. The team should check these when reviewing listings.
 
+## Nineteenth script — sale or lease
+
+Run `019_sale_or_lease.sql` after 018 (safe to run twice). Every listing is now either **For sale** or **For lease**, and an order follows the matching steps.
+
+- **Sale:** the seller sends a price, the usual fee model applies. Steps: placed, confirmed, delivered (the buyer confirms), closed. The tool then leaves the seller's catalogue.
+- **Lease:** the owner declares the tool's value. The charge is worked out per month, pro rata by the day: the buyer pays 15% of the value per month, of which 10% goes to the owner and 5% is Takshaya's. A refundable security deposit of 50% of the value is recorded as a payment (milestone "Security deposit") and must be refunded before the lease can be closed. Steps: placed, confirmed, hand-over inspection, running, returned, return inspection, closed.
+- The percentages are on the **Fee rates** screen (Lease rates). Quotes keep the rates they were made with. Buyers and owners see amounts only.
+- Existing orders that already had a hand-over, usage or start date are kept as leases; all others become sales.
+- The script does not move money. Holding a deposit may need a payment partner and tax advice.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:

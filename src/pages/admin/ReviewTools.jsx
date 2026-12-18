@@ -172,6 +172,7 @@ export default function ReviewTools() {
               <div className="rv-grid">
                 <div className="rv-field"><span>Owner</span><strong>{owners[selected.owner_id] || "Unknown"}</strong></div>
                 <div className="rv-field"><span>Category</span><strong>{categoryLabel(selected.category)}{selected.subcategory ? ` · ${subcategoryLabel(selected.category, selected.subcategory)}` : ""}</strong></div>
+                <div className="rv-field"><span>Listing</span><strong>{selected.listing_type === "lease" ? "For lease" : "For sale"}{selected.declared_value != null ? ` · declared value ₹${Number(selected.declared_value).toLocaleString("en-IN")}` : ""}</strong></div>
                 <div className="rv-field"><span>Type</span><strong>{toolTypeLabel(selected.tool_type)}</strong></div>
                 <div className="rv-field"><span>Location</span><strong>{[selected.city, selected.state].filter(Boolean).join(", ") || "-"}</strong></div>
                 <div className="rv-field"><span>Condition</span><strong>{selected.condition_grade || "-"}</strong></div>

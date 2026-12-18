@@ -1,3 +1,4 @@
+import { rupees } from "../../lib/rfqInfo";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -27,6 +28,7 @@ export default function Marketplace() {
     setParams(value ? { category: value } : {}, { replace: true });
   };
   const [sub, setSub] = useState("");
+  const [dealType, setDealType] = useState("");
   const [type, setType] = useState("");
   const [state, setState] = useState("");
 
@@ -35,7 +37,7 @@ export default function Marketplace() {
     (async () => {
       const { data, error: err } = await supabase
         .from("marketplace_tools")
-        .select("id, tool_code, category, subcategory, tool_type, title, industry, city, state, condition_grade, total_shots, photos")
+        .select("id, tool_code, category, subcategory, listing_type, lease_monthly, lease_deposit, tool_type, title, industry, city, state, condition_grade, total_shots, photos")
         .order("created_at", { ascending: false });
 
       if (!active) return;
@@ -63,11 +65,12 @@ export default function Marketplace() {
       (t) =>
         (!category || t.category === category) &&
         (!sub || t.subcategory === sub) &&
+        (!dealType || t.listing_type === dealType) &&
         (!type || t.tool_type === type) &&
         (!state || t.state === state) &&
         (!q || `${t.title} ${t.industry ?? ""} ${t.tool_code}`.toLowerCase().includes(q))
     );
-  }, [tools, search, category, sub, type, state]);
+  }, [tools, search, category, sub, dealType, type, state]);
 
   const counts = useMemo(() => {
     const c = {};
@@ -105,6 +108,11 @@ export default function Marketplace() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search tools"
           />
+          <select value={dealType} onChange={(e) => setDealType(e.target.value)} aria-label="For sale or lease">
+            <option value="">Sale and lease</option>
+            <option value="sale">For sale</option>
+            <option value="lease">For lease</option>
+          </select>
           {category && (
             <select value={sub} onChange={(e) => setSub(e.target.value)} aria-label="Sub-category">
               <option value="">All sub-categories</option>
@@ -148,6 +156,11 @@ export default function Marketplace() {
                     {t.subcategory ? subcategoryLabel(t.category, t.subcategory) : categoryLabel(t.category)}{t.category === "moulds_dies" ? ` · ${toolTypeLabel(t.tool_type)}` : ""}
                     {t.state ? ` · ${t.city ? t.city + ", " : ""}${t.state}` : ""}
                   </div>
+                  {t.listing_type === "lease" ? (
+                    <div className="tl-meta"><strong>For lease</strong> · from {rupees(t.lease_monthly)} / month · deposit {rupees(t.lease_deposit)}</div>
+                  ) : (
+                    <div className="tl-meta"><strong>For sale</strong></div>
+                  )}
                   <div className="tl-meta">
                     Condition {t.condition_grade || "-"}
                     {isTooling(t.category) ? ` · ${t.total_shots.toLocaleString("en-IN")} shots` : ""}
