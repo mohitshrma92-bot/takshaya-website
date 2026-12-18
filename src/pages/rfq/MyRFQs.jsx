@@ -94,6 +94,7 @@ export default function MyRFQs() {
                 <div className="tl-meta">
                   {rfq.rfq_no} · {formatDate(rfq.created_at)}
                   {` · ${categoryLabel(rfq.category)}`}{rfq.subcategory ? ` · ${subcategoryLabel(rfq.category, rfq.subcategory)}` : ""}{rfq.tool_type ? ` · ${toolTypeLabel(rfq.tool_type)}` : ""}
+                  {rfq.deal_type === "lease" ? ` · lease for ${rfq.lease_days} days` : ""}
                   {rfq.needed_by ? ` · needed by ${formatDate(rfq.needed_by)}` : ""}
                 </div>
                 <p>{rfq.requirement}</p>
@@ -110,7 +111,10 @@ export default function MyRFQs() {
                 {list.length > 0 && <h4>Quotes ({list.length})</h4>}
                 {list.map((q) => (
                   <div className="tl-subcard" key={q.id}>
-                    <div className="tl-money">{rupees(q.amount)}</div>
+                    <div className="tl-money">{rupees(q.amount)}{q.lease_days ? ` for ${q.lease_days} days` : ""}</div>
+                    {Number(q.deposit_amount) > 0 && (
+                      <div className="tl-meta">Plus a refundable security deposit of {rupees(q.deposit_amount)}, returned after the tool is back and inspected.</div>
+                    )}
                     <div>{q.tool_title} <span className="tl-meta">({q.tool_code})</span></div>
                     <div className="tl-meta">
                       Condition {q.tool_condition || "-"} · {Number(q.tool_total_shots).toLocaleString("en-IN")} shots

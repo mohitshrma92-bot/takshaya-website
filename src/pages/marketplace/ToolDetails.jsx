@@ -1,3 +1,4 @@
+import { rupees } from "../../lib/rfqInfo";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -84,6 +85,15 @@ export default function ToolDetails() {
                   {tool.tool_code} · {categoryLabel(tool.category)}{tool.subcategory ? ` · ${subcategoryLabel(tool.category, tool.subcategory)}` : ""}{tool.category === "moulds_dies" ? ` · ${toolTypeLabel(tool.tool_type)}` : ""}
                   {tool.state ? ` · ${tool.city ? tool.city + ", " : ""}${tool.state}` : ""}
                 </p>
+
+                {tool.listing_type === "lease" ? (
+                  <p className="tl-note">
+                    <strong>For lease.</strong> From {rupees(tool.lease_monthly)} per month, charged pro rata by the day.
+                    Refundable security deposit {rupees(tool.lease_deposit)}, returned after the tool is back and inspected. GST and freight are extra.
+                  </p>
+                ) : (
+                  <p className="tl-note"><strong>For sale.</strong> Send an enquiry and verified owners will quote.</p>
+                )}
 
                 <dl className="td-specs">
                   <div><dt>Condition</dt><dd>{tool.condition_grade || "-"}</dd></div>

@@ -10,12 +10,19 @@ export const ORDER_STATUS_LABELS = {
   CANCELLED: "Cancelled",
 };
 
+/* Sales and leases use different steps. A sale is confirmed, delivered and closed. */
+export const orderStatusLabel = (status, dealType) =>
+  dealType === "sale" && status === "COMPLETED" ? "Delivered" : ORDER_STATUS_LABELS[status] ?? status;
+
+export const DEAL_LABELS = { sale: "For sale", lease: "For lease" };
+
 export const ORDER_DONE = ["CLOSED", "CANCELLED"];
 
 export const MILESTONE_LABELS = {
   order_advance: "Advance at order",
   project_completion: "At project completion",
   final_settlement: "Final settlement",
+  security_deposit: "Security deposit (refundable)",
 };
 
 export const PAYMENT_STATUS_LABELS = {

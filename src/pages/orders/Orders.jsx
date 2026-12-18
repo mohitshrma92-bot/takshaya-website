@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
-import { ORDER_DONE, ORDER_STATUS_LABELS } from "../../lib/orderInfo";
+import { ORDER_DONE, orderStatusLabel, DEAL_LABELS } from "../../lib/orderInfo";
 import { formatDate, rupees } from "../../lib/rfqInfo";
 import "../../Styles/listings.css";
 
@@ -61,7 +61,8 @@ export default function Orders() {
           {visible.map((o) => (
             <Link key={o.id} to={`/orders/${o.id}`} className="tl-card" style={{ textDecoration: "none", color: "inherit" }}>
               <div>
-                <span className={`tl-chip ${o.status}`}>{ORDER_STATUS_LABELS[o.status]}</span>{" "}
+                <span className={`tl-chip ${o.status}`}>{orderStatusLabel(o.status, o.deal_type)}</span>{" "}
+                <span className="tl-chip">{DEAL_LABELS[o.deal_type]}</span>{" "}
                 {o.i_am_buyer && <span className="tl-chip">You are the buyer</span>}
                 {o.i_am_seller && <span className="tl-chip">You are the owner</span>}
               </div>
