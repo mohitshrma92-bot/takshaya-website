@@ -19,6 +19,7 @@ import {
 } from "../../lib/orderInfo";
 import { formatDate, rupees } from "../../lib/rfqInfo";
 import ShipmentsPanel from "../ops/ShipmentsPanel";
+import BillPanel from "./BillPanel";
 import { SHIPMENT_STATUSES } from "../../lib/opsInfo";
 import "../../Styles/listings.css";
 
@@ -456,6 +457,11 @@ export default function OrderDetail() {
 
         {(ops || fin) && (
           <ShipmentsPanel orderKey="site_order_id" orderId={order.id} canAdd={ops} canEdit={ops || fin} onChanged={load} />
+        )}
+
+        {(isBuyer || ops || fin) && (
+          <BillPanel orderId={order.id} canTerms={ops || fin} canCredit={fin}
+            refreshKey={`${order.status}-${payments.length}-${order.freight ?? ""}`} onChanged={load} />
         )}
 
         <h2>Payments</h2>
