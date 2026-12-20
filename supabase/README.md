@@ -136,6 +136,17 @@ Run `019_sale_or_lease.sql` after 018 (safe to run twice). Every listing is now 
 - Existing orders that already had a hand-over, usage or start date are kept as leases; all others become sales.
 - The script does not move money. Holding a deposit may need a payment partner and tax advice.
 
+## Twentieth script — the final bill
+
+Run `020_order_bill.sql` after 019 (safe to run twice). Each marketplace order gets one bill for the buyer: price or lease charge, delivery (freight), GST on each, the total, then advance paid, credit notes and the balance due with a due date.
+
+- GST has one rate for the goods and one for the delivery (both default to 18%; set per order by the team, and check the right rates with your CA).
+- The advance is a percentage of the total, set per order by the team. A credit period (days) counts from delivery; Takshaya settles the seller on delivery and carries the buyer's credit period.
+- A credit note (finance or platform admin) lowers the buyer's balance, with a reason, and the buyer is notified.
+- A lease deposit is shown on its own line and is not part of the total.
+- Only the buyer and the team can read the bill. The seller cannot.
+- This is a bill view, not a GST tax invoice. An invoice PDF with GSTIN, HSN and invoice numbers is not built yet.
+
 ## 2. Make yourself a reviewer
 
 Replace the email with your own sign-up email:
