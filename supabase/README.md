@@ -61,6 +61,12 @@ To also send them by email through Resend:
 
 If you do not do steps 1-3, notifications still work inside the site; only the email is skipped.
 
+### Sixth script (email on/off switch)
+
+Run `migrations/006_notification_preferences.sql` the same way. It adds a Settings page where each user can turn notification emails off. The bell inside Takshaya always stays on, and decisions about a company's verification are always emailed.
+
+After merging, open your `send-notifications` function in Supabase (Edge Functions), replace its code with the new contents of `supabase/functions/send-notifications/index.ts`, and **Deploy** again. Until you redeploy, the switch is saved but the old function still emails everyone.
+
 ### Seventh script (managed operations, team only)
 
 Run `migrations/007_managed_operations.sql` after 003. It adds the Takshaya team's own working tables: buyers and suppliers (a simple CRM), requirements, supplier quotes, managed orders with revenue and costs, and notes. Only people in `staff_users` can see or change them (admin and operations edit, finance can update order money fields). Members never see any of it.

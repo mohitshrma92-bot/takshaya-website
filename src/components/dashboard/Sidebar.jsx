@@ -46,6 +46,14 @@ export default function Sidebar() {
           🛠 My Tool Listings
         </Link>
 
+        <Link to="/notifications">
+          🔔 Notifications
+        </Link>
+
+        <Link to="/settings">
+          ⚙ Settings
+        </Link>
+
         {isReviewer && (
           <Link to="/admin/review">
             ✅ Review applications

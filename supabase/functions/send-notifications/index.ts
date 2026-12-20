@@ -30,6 +30,7 @@ const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET") ?? "";
 type Row = {
   id: number;
   user_id: string;
+  kind: string;
   title: string;
   body: string | null;
   link: string | null;
@@ -70,6 +71,22 @@ async function markResult(id: number, attempts: number, ok: boolean, error?: str
 
 async function sendOne(row: Row): Promise<boolean> {
   if (row.emailed_at || row.attempts >= MAX_ATTEMPTS) return false;
+
+  // Users may turn emails off. Decisions about verification are always sent.
+  if (!row.kind.startsWith("kyc_")) {
+    const { data: pref } = await supabase
+      .from("notification_preferences")
+      .select("email_enabled")
+      .eq("user_id", row.user_id)
+      .maybeSingle();
+    if (pref && pref.email_enabled === false) {
+      await supabase.from("notifications").update({
+        emailed_at: new Date().toISOString(),
+        email_error: "skipped: user turned off emails",
+      }).eq("id", row.id);
+      return false;
+    }
+  }
 
   const { data, error } = await supabase.auth.admin.getUserById(row.user_id);
   const to = data?.user?.email;
