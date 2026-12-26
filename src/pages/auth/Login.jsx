@@ -153,24 +153,24 @@ export default function Login() {
           <div className="auth-stats">
 
             <div>
-              <h3>100K+</h3>
-              <span>Moulds & Dies</span>
+              <h3>KYC</h3>
+              <span>Verified members</span>
             </div>
 
             <div>
-              <h3>10K+</h3>
-              <span>Tool Rooms</span>
+              <h3>Managed</h3>
+              <span>Orders coordinated</span>
             </div>
 
             <div>
-              <h3>50K+</h3>
-              <span>Manufacturers</span>
+              <h3>Private</h3>
+              <span>Parties protected</span>
             </div>
 
           </div>
 
           <p className="auth-trust">
-            Trusted by India's growing manufacturing ecosystem.
+            Built for India's manufacturing industry.
           </p>
 
         </div>

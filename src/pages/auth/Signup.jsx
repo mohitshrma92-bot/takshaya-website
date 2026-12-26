@@ -270,11 +270,11 @@ export default function Signup() {
             <div className="feature-item">✓ Faster Tool Procurement</div>
           </div>
           <div className="auth-stats">
-            <div><h3>100K+</h3><span>Moulds & Dies</span></div>
-            <div><h3>10K+</h3><span>Tool Rooms</span></div>
-            <div><h3>50K+</h3><span>Manufacturers</span></div>
+            <div><h3>KYC</h3><span>Verified members</span></div>
+            <div><h3>Managed</h3><span>Orders coordinated</span></div>
+            <div><h3>Private</h3><span>Parties protected</span></div>
           </div>
-          <p className="auth-trust">Trusted by India's growing manufacturing ecosystem.</p>
+          <p className="auth-trust">Built for India's manufacturing industry.</p>
         </div>
       }
     />
