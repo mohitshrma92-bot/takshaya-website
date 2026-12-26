@@ -460,7 +460,7 @@ export default function OrderDetail() {
         )}
 
         {(isBuyer || ops || fin) && (
-          <BillPanel orderId={order.id} canTerms={ops || fin} canCredit={fin}
+          <BillPanel orderId={order.id} order={order} canTerms={ops || fin} canCredit={fin}
             refreshKey={`${order.status}-${payments.length}-${order.freight ?? ""}`} onChanged={load} />
         )}
 

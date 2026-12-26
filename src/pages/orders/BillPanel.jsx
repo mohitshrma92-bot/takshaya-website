@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 
 import { supabase } from "../../lib/supabaseClient";
 import { formatDate, rupees } from "../../lib/rfqInfo";
+import { printBill } from "../../lib/billPdf";
 
 /*
   The final bill for one order: price, freight, GST, total, then advance, credit notes and the
   balance due. The buyer and the team see it; the seller does not. The team can set the GST rates,
   advance and credit period, and finance can issue credit notes.
 */
-export default function BillPanel({ orderId, canTerms, canCredit, refreshKey, onChanged }) {
+export default function BillPanel({ orderId, order, canTerms, canCredit, refreshKey, onChanged }) {
   const [bill, setBill] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,6 +73,9 @@ export default function BillPanel({ orderId, canTerms, canCredit, refreshKey, on
   return (
     <>
       <h2>Bill</h2>
+      <div className="tl-actions" style={{ marginBottom: 8 }}>
+        <button type="button" className="tl-btn secondary" onClick={() => { if (!printBill(bill, order)) setMsg({ type: "error", text: "Your browser blocked the pop-up. Allow pop-ups for this site and try again." }); }}>Download PDF</button>
+      </div>
       {msg.text && <p className={`tl-msg ${msg.type}`} role="status">{msg.text}</p>}
       <div className="tl-subcard">
         {row(lease ? "Lease charge" : "Price", rupees(bill.goods))}
