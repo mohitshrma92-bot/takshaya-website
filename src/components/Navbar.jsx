@@ -26,6 +26,7 @@ export default function Navbar() {
           <Link to="/#how-it-works" onClick={closeMenu}>How it works</Link>
           <Link to="/#manufacturers" onClick={closeMenu}>For manufacturers</Link>
           <Link to="/#suppliers" onClick={closeMenu}>For suppliers</Link>
+          {!session && <Link to="/login" className="tk-nav-login-mobile" onClick={closeMenu}>Log in</Link>}
         </nav>
         <div className="tk-nav-actions">
           {session ? (
