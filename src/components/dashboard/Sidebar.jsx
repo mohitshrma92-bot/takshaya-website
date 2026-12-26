@@ -1,9 +1,9 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../context/AuthContext";
 import { useOnboarding } from "../../context/OnboardingContext";
 
-export default function Sidebar() {
+export default function Sidebar({ open = false, onNavigate }) {
   const navigate = useNavigate();
   const { signOut, isReviewer, isStaff } = useAuth();
   const { resetOnboarding } = useOnboarding();
@@ -16,63 +16,65 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${open ? " is-open" : ""}`}>
 
       <h2 className="sidebar-logo">
         TAKSHAYA
       </h2>
 
-      <nav>
+      <nav onClick={(e) => { if (e.target.closest("a")) onNavigate?.(); }}>
 
-        <Link to="/dashboard">🏠 Dashboard</Link>
+        <NavLink to="/dashboard" end>🏠 Dashboard</NavLink>
 
-        <Link to="/marketplace">
+        <NavLink to="/marketplace">
           🔍 Marketplace
-        </Link>
+        </NavLink>
 
-        <Link to="/rfqs">
+        <NavLink to="/rfqs">
           📨 My Requests
-        </Link>
+        </NavLink>
 
-        <Link to="/rfq-inbox">
+        <NavLink to="/rfq-inbox">
           📥 Requests to Quote
-        </Link>
+        </NavLink>
 
-        <Link to="/orders">
+        <NavLink to="/orders">
           📦 Orders
-        </Link>
+        </NavLink>
 
-        <Link to="/tools">
+        <NavLink to="/tools">
           🛠 My Tool Listings
-        </Link>
+        </NavLink>
 
-        <Link to="/notifications">
+        <NavLink to="/notifications">
           🔔 Notifications
-        </Link>
+        </NavLink>
 
-        <Link to="/settings">
+        <NavLink to="/settings">
           ⚙ Settings
-        </Link>
+        </NavLink>
+
+        {(isReviewer || isStaff) && <p className="sidebar-label">Team</p>}
 
         {isReviewer && (
-          <Link to="/admin/review">
+          <NavLink to="/admin/review">
             ✅ Review applications
-          </Link>
+          </NavLink>
         )}
 
         {isReviewer && (
-          <Link to="/admin/tools">
+          <NavLink to="/admin/tools">
             🔎 Review listings
-          </Link>
+          </NavLink>
         )}
 
         {isStaff && (
           <>
-            <Link to="/ops">📊 Operations</Link>
-            <Link to="/ops/requirements">📋 Requirements</Link>
-            <Link to="/ops/parties">👥 Buyers &amp; suppliers</Link>
-            <Link to="/ops/orders">🧾 Managed orders</Link>
-            <Link to="/ops/fees">⚙️ Fee rates</Link>
+            <NavLink to="/ops">📊 Operations</NavLink>
+            <NavLink to="/ops/requirements">📋 Requirements</NavLink>
+            <NavLink to="/ops/parties">👥 Buyers &amp; suppliers</NavLink>
+            <NavLink to="/ops/orders">🧾 Managed orders</NavLink>
+            <NavLink to="/ops/fees">⚙️ Fee rates</NavLink>
           </>
         )}
 
