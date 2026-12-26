@@ -149,3 +149,78 @@
   .tk-home *, .tk-home *::before, .tk-home *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 .tk-form-heading a { color: var(--tk-blue); font-weight: 700; text-decoration: underline; }
+
+/* ---- Visual polish (layout, alignment, rhythm). Colours and logo are unchanged. ---- */
+.tk-home { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+.tk-home p, .tk-home li, .tk-home h1, .tk-home h2, .tk-home h3 { text-align: left; }
+.tk-home .tk-section-heading, .tk-home .tk-section-heading p, .tk-home .tk-form-heading, .tk-home .tk-form-heading p, .tk-home .tk-category-footnote { text-align: center; }
+.tk-home a:focus-visible, .tk-home button:focus-visible, .tk-nav a:focus-visible, .tk-nav button:focus-visible { outline: 3px solid rgba(36,133,208,.45); outline-offset: 2px; border-radius: 6px; }
+.tk-nav { box-shadow: 0 1px 0 rgba(16,43,73,.04), 0 8px 24px -18px rgba(16,43,73,.25); }
+.tk-brand img { border-radius: 6px; }
+
+/* Hero */
+.tk-hero-visual > img { border-radius: 18px; filter: none; box-shadow: 0 30px 60px -28px rgba(16,43,73,.45), 0 0 0 1px rgba(16,43,73,.08); }
+.tk-hero-note { backdrop-filter: blur(8px); }
+.tk-button-primary { box-shadow: 0 10px 22px -12px rgba(16,43,73,.7); }
+
+/* Section rhythm and a single content width */
+.tk-section { padding: 96px 24px; }
+.tk-section-heading { margin-bottom: 48px; }
+.tk-section-heading h2 { text-wrap: balance; }
+.tk-managed, .tk-audience { width: min(1160px, 100%); margin-left: auto; margin-right: auto; }
+.tk-managed { background: transparent; position: relative; }
+.tk-managed::before { content: ""; position: absolute; inset: 0 -100vw; z-index: -1; background: #f4f7fa; }
+.tk-managed { isolation: isolate; }
+.tk-audience { padding-left: 0; padding-right: 0; }
+
+/* Categories: centre a short last row instead of leaving a hole */
+.tk-category-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.tk-category-card { flex: 0 1 calc(25% - 14px); min-width: 230px; }
+.tk-category-card:hover .tk-category-link { gap: 10px; }
+.tk-category-link { transition: gap .2s ease; }
+.tk-category-card, .tk-process-card, .tk-capability { box-shadow: 0 1px 2px rgba(16,43,73,.04); }
+
+/* Process: join the steps with a thin line */
+.tk-process-card { position: relative; }
+.tk-process-number { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #edf5fb; color: var(--tk-blue); }
+
+/* Forms: clearer fields and a visible sent/error state */
+.tk-form { box-shadow: 0 18px 40px -28px rgba(16,43,73,.35); padding: 30px; }
+.tk-form input::placeholder, .tk-form textarea::placeholder { color: #8a98a8; }
+.tk-form select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%23607184' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 38px; }
+.tk-form button:disabled { opacity: .65; cursor: progress; }
+
+@media (max-width: 980px) {
+  .tk-category-card { flex-basis: calc(50% - 9px); }
+  .tk-managed, .tk-audience { padding-left: 24px; padding-right: 24px; }
+}
+@media (max-width: 720px) {
+  .tk-section { padding: 56px 18px; }
+  .tk-section-heading { margin-bottom: 30px; }
+  .tk-home p, .tk-home li { text-align: left; }
+  .tk-hero-copy .tk-eyebrow { font-size: 10px; letter-spacing: .1em; }
+  .tk-hero-actions { flex-direction: column; }
+  .tk-hero-actions .tk-button { width: 100%; }
+  .tk-hero-assurances { gap: 10px 18px; }
+  .tk-hero-visual > img { border-radius: 14px; }
+  .tk-hero-note { padding: 9px 11px; }
+  .tk-hero-note small { display: none; }
+  .tk-hero-bottomline { display: none; }
+  /* categories become compact rows */
+  .tk-category-grid { gap: 12px; }
+  .tk-category-card { flex-basis: 100%; min-width: 0; min-height: 0; padding: 18px; display: grid; grid-template-columns: 43px 1fr; column-gap: 14px; align-items: start; }
+  .tk-category-top { grid-row: 1 / span 3; width: auto; display: block; }
+  .tk-category-tag { display: none; }
+  .tk-category-card h3 { margin: 0 0 6px; }
+  .tk-category-card p { margin: 0 0 10px; }
+  .tk-category-link { margin-top: 0; }
+  .tk-audience-card { padding: 24px; }
+  .tk-audience-card h2 { font-size: 26px; }
+  .tk-audience-card .tk-button { width: 100%; }
+  .tk-form { padding: 18px; }
+}
+.tk-home .tk-section-heading h2, .tk-home .tk-form-heading h2, .tk-home .tk-section-heading > p, .tk-home .tk-form-heading p { text-align: center; }
+.tk-home .tk-section-heading, .tk-home .tk-form-heading { margin-left: auto; margin-right: auto; }
+.tk-process { padding-bottom: 56px; }
+.tk-audience { padding-top: 0; padding-bottom: 96px; }
+@media (max-width: 720px) { .tk-process { padding-bottom: 36px; } .tk-audience { padding-bottom: 56px; } }
