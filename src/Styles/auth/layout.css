@@ -132,3 +132,22 @@
 .auth-logo-link { display: inline-block; line-height: 0; }
 .auth-home-link { display: inline-block; margin-bottom: 10px; font-size: 14px; color: inherit; opacity: 0.75; text-decoration: none; }
 .auth-home-link:hover { opacity: 1; text-decoration: underline; }
+
+/* ---- Polish: sign-in / sign-up alignment and spacing ---- */
+.auth-left h2, .auth-left .login-subtitle, .auth-left .login-description, .auth-left p { text-align: left; }
+.auth-home-link { display: inline-flex; align-items: center; margin: 0 0 18px; padding: 6px 0; font-size: 14px; font-weight: 600; color: #475569; opacity: 1; text-decoration: none; }
+.auth-home-link:hover { color: #0e2340; text-decoration: none; }
+.auth-logo-link { display: block; margin-bottom: 4px; }
+.auth-logo-image { margin-bottom: 18px; border-radius: 8px; }
+.auth-left h2 { margin-bottom: 8px; letter-spacing: -.02em; }
+.auth-left .login-subtitle { font-size: 16px; line-height: 1.55; margin-bottom: 26px; }
+.auth-left a:focus-visible, .auth-left button:focus-visible, .auth-left input:focus-visible { outline: 3px solid rgba(36,133,208,.4); outline-offset: 2px; }
+.auth-left .remember-row a, .auth-left a[href*="forgot"] { font-weight: 600; font-size: 14px; }
+.auth-right h1, .auth-right h2 { letter-spacing: -.02em; text-wrap: balance; }
+@media (max-width: 480px) {
+  .auth-logo-image { width: 132px; margin-bottom: 14px; }
+  .auth-left .login-subtitle { margin-bottom: 20px; }
+  .auth-home-link { margin-bottom: 10px; }
+}
+.auth-left h2 + p { font-size: 16px; line-height: 1.55; margin: 0 0 26px; }
+@media (max-width: 480px) { .auth-left h2 + p { margin-bottom: 20px; } }
