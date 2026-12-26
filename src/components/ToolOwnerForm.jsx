@@ -42,7 +42,7 @@ export default function ToolOwnerForm() {
             <option>Manufacturing service provider</option>
             <option>Inspection / maintenance partner</option>
           </select>
-          <input type="text" name="Location" placeholder="Business location" />
+          <input className="tk-full" type="text" name="Location" placeholder="Business location" />
           <textarea className="tk-full" name="Products and Capabilities" placeholder="Products, brands, machines, services or capabilities you offer" rows="5" required />
           <button className="tk-full" type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : "Register as a supplier"}</button>
           {state === "sent" && <p className="tk-full" role="status" style={{ color: "#0a7a3d", margin: 0 }}>Thank you. Your details have been received. Our team will review them before activating your supplier profile.</p>}

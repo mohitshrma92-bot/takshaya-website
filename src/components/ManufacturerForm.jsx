@@ -45,7 +45,7 @@ export default function ManufacturerForm() {
             <option>Inspection, Testing & Quality Services</option>
             <option>Other factory requirement</option>
           </select>
-          <input type="text" name="Quantity and Delivery Location" placeholder="Quantity and delivery location" />
+          <input className="tk-full" type="text" name="Quantity and Delivery Location" placeholder="Quantity and delivery location" />
           <textarea className="tk-full" name="Requirement Details" placeholder="Describe the product, specification, part number, service or delivery requirement" rows="5" required />
           <button className="tk-full" type="submit" disabled={state === "sending"}>{state === "sending" ? "Sending..." : "Submit procurement requirement"}</button>
           {state === "sent" && <p className="tk-full" role="status" style={{ color: "#0a7a3d", margin: 0 }}>Thank you. Your requirement has been received. Our team will review it and get back to you.</p>}
