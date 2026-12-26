@@ -58,3 +58,31 @@
 .dashboard-stat-card a:hover { text-decoration: underline; }
 .dashboard-stat-card { transition: box-shadow .2s ease; }
 .dashboard-stat-card:hover { box-shadow: 0 14px 30px -18px rgba(14,35,64,.35); }
+
+/* Admin and operations screens */
+.tl-card { align-content: start; }
+.tl-head .tl-actions, .tl-actions { align-items: center; }
+.tl-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; line-height: 1.2; text-align: center; }
+.tl-card > .tl-btn, .tl-card > button.tl-btn { justify-self: start; }
+.tl-page h1 + p, .tl-page .tl-head + p { margin: 6px 0 20px; max-width: 72ch; color: #475569; line-height: 1.6; }
+.tl-page h2 + p { margin: 0 0 14px; max-width: 72ch; line-height: 1.6; }
+.tl-page h2 { margin-top: 32px; }
+.tl-form { margin-top: 4px; }
+.tl-form label { font-size: 14px; }
+.tl-form .tl-two + .tl-hint, .tl-form .tl-hint { line-height: 1.5; }
+.tl-grid .tl-card .tl-money, .tl-grid .tl-card strong { color: #0e2340; }
+.rv-page { padding: 8px 0 32px; }
+.rv-page h1 { font-size: 28px; color: #0e2340; letter-spacing: -.02em; }
+.rv-filters button { transition: border-color .15s ease; }
+.rv-filters button:hover:not(.active) { border-color: #94a3b8; }
+@media (max-width: 900px) {
+  .rv-layout { grid-template-columns: 1fr; }
+  .tl-head { align-items: flex-start; }
+  .tl-head .tl-actions { width: 100%; }
+  .tl-head .tl-actions .tl-btn { flex: 1 1 calc(50% - 8px); }
+  .tl-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .tl-filters input { min-width: 0; flex: 1 1 100%; }
+}
+/* A global ".secondary" rule in styles.css was inflating these buttons. */
+.tl-btn.secondary { min-width: 0; width: auto; height: auto; min-height: 40px; padding: 10px 16px; margin: 0; font-size: inherit; border: 1px solid #0e2340; border-radius: 8px; background: #fff; color: #0e2340; }
+.tl-btn.secondary:hover:not(:disabled) { background: #f1f5f9; color: #0e2340; }
