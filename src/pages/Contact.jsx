@@ -1,14 +1,22 @@
 import { useState } from "react";
+import { sendEnquiry } from "../lib/formSubmit";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "../Styles/public.css";
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    setSubmitted(true);
+    setSending(true);
+    setFailed(false);
+    const { ok } = await sendEnquiry(event.currentTarget);
+    setSending(false);
+    if (ok) setSubmitted(true);
+    else setFailed(true);
   };
 
   return (
@@ -144,7 +152,7 @@ export default function Contact() {
                     </h2>
 
                     <p>
-                      Your enquiry has been recorded. Our team
+                      Your message has been received. Our team
                       will get back to you.
                     </p>
 
@@ -153,6 +161,10 @@ export default function Contact() {
                 ) : (
 
                   <form onSubmit={handleSubmit}>
+
+                    <input type="hidden" name="_captcha" value="false" />
+                    <input type="hidden" name="_template" value="table" />
+                    <input type="hidden" name="_subject" value="New Contact Message - Takshaya" />
 
                     <div className="public-form-group">
 
@@ -257,11 +269,18 @@ export default function Contact() {
 
                     </div>
 
+                    {failed && (
+                      <p role="alert" style={{ color: "#b42318" }}>
+                        We could not send your message just now. Please try again, or email support@takshaya.com.
+                      </p>
+                    )}
+
                     <button
                       type="submit"
                       className="public-submit-button"
+                      disabled={sending}
                     >
-                      Send Enquiry →
+                      {sending ? "Sending..." : "Send Enquiry →"}
                     </button>
 
                   </form>
