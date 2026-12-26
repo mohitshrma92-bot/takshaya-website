@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
 
-export default function Topbar() {
+export default function Topbar({ onMenu }) {
   const { user, application } = useAuth();
   const location = useLocation();
   const [unread, setUnread] = useState(0);
@@ -39,6 +39,10 @@ export default function Topbar() {
 
   return (
     <header className="topbar">
+
+      <button type="button" className="topbar-menu" onClick={onMenu} aria-label="Open navigation menu">
+        <span /><span /><span />
+      </button>
 
       <input
         type="text"
