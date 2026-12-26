@@ -224,3 +224,10 @@
 .tk-process { padding-bottom: 56px; }
 .tk-audience { padding-top: 0; padding-bottom: 96px; }
 @media (max-width: 720px) { .tk-process { padding-bottom: 36px; } .tk-audience { padding-bottom: 56px; } }
+
+/* Log in is hidden from the top bar on phones, so it lives in the menu there. */
+.tk-nav-links .tk-nav-login-mobile { display: none; }
+@media (max-width: 720px) {
+  .tk-nav-links .tk-nav-login-mobile { display: block; margin-top: 4px; padding: 12px 14px; border: 1px solid var(--tk-navy); border-radius: 9px; color: var(--tk-navy); text-align: center; font-weight: 700; }
+}
+@media (max-width: 720px) { .tk-nav-links.is-open { align-items: stretch; justify-items: stretch; justify-content: stretch; grid-template-columns: 1fr; } .tk-nav-links.is-open a { padding: 6px 0; } .tk-nav-links.is-open .tk-nav-login-mobile { padding: 12px 14px; } }
