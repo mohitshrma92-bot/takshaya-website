@@ -20,6 +20,7 @@ import {
 import { formatDate, rupees } from "../../lib/rfqInfo";
 import ShipmentsPanel from "../ops/ShipmentsPanel";
 import BillPanel from "./BillPanel";
+import SellerDocs from "./SellerDocs";
 import { SHIPMENT_STATUSES } from "../../lib/opsInfo";
 import "../../Styles/listings.css";
 
@@ -463,6 +464,8 @@ export default function OrderDetail() {
           <BillPanel orderId={order.id} order={order} canTerms={ops || fin} canCredit={fin}
             refreshKey={`${order.status}-${payments.length}-${order.freight ?? ""}`} onChanged={load} />
         )}
+
+        {isSeller && !isBuyer && order.status !== "CANCELLED" && <SellerDocs order={order} payments={payments} />}
 
         <h2>Payments</h2>
         {payments.length === 0 ? <p className="tl-meta">No payments recorded yet.</p> : (
